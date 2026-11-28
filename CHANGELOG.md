@@ -2,6 +2,13 @@
 
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
+
+## 1.7.0 - 2026-11-28
+
+- Live self-test, run by usedtp Logger once after each update in the GM's browser: rule text loads; a test goblin's Strength check, proficient and unproficient skills, forced Disadvantage, Longsword attack and damage each get a panel whose rows add up and are all explained; a hidden roll gets no panel. Nothing is posted to chat.
+- Requires usedtp Logger 1.1.2 or newer.
+- MIT LICENSE added and shipped in the release.
+
 ## 1.6.0 - 2026-11-06
 
 Diagnostics and reports now go through usedtp Logger.

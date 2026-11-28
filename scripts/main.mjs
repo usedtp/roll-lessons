@@ -8,6 +8,7 @@ import { injectApplyCheck, registerApply } from "./apply.mjs";
 import { registerTodo } from "./gm-todo.mjs";
 import { review } from "./review.mjs";
 import { log } from "./diag.mjs";
+import { suite } from "./selftest.mjs";
 
 Hooks.once("init", () => {
   registerSettings(() => RuleBook.load());
@@ -39,6 +40,9 @@ Hooks.once("ready", () => {
   }
   registerApply();
   registerTodo();
+  try {
+    (game.modules.get("usedtp-logger")?.api ?? globalThis.UsedtpLogger)?.selfTest?.register(MODULE_ID, suite, { title: "Roll Lessons" });
+  } catch (err) { log().error("self-test register", err); }
 });
 
 /** Labelled roll parts per roll process, so rebuilt configs keep their sources. Garbage collected with the process. */

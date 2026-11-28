@@ -65,6 +65,10 @@ Full details, limits and troubleshooting: [USER-GUIDE.md](USER-GUIDE.md).
 - Tested live with Foundry 14.369 and dnd5e 6.0.6. `qa/roll-lessons-bench.js` rolls every weapon and spell in your compendiums and checks each breakdown.
 - Changes per version: [CHANGELOG.md](CHANGELOG.md).
 
+## Self-test
+
+On the first load of each new version, usedtp Logger runs a self-test in the GM's browser with a test goblin: rule text, ability check, proficient and unproficient skill, forced Disadvantage, weapon attack and damage, and a hidden roll. Rolls are not posted to chat. The GM gets a whispered result; failures show in usedtp Logger under Roll Lessons.
+
 ## Report a problem
 
 In the game: click **Error** or **Unclear** under the breakdown. Mark the lines that are wrong, add a comment if you want, and send. Reports go through usedtp Logger; the GM reads them in **Configure Settings**, **usedtp Logger**, **Open logs**.
