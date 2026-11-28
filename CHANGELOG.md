@@ -3,6 +3,13 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.8.0
+
+- The GM to-do bar and the effect check on spell and feature cards moved to Table Check 0.2.0. Their two settings are gone from Roll Lessons.
+- With Table Check active, "effect turned off" items (Rage turned off) go to Table Check's to-do bar. Without it they are not shown.
+- Roll Lessons no longer uses its own socket.
+- Table Check is listed as a recommended module.
+
 ## 1.7.0 - 2026-11-28
 
 - Live self-test, run by usedtp Logger once after each update in the GM's browser: rule text loads; a test goblin's Strength check, proficient and unproficient skills, forced Disadvantage, Longsword attack and damage each get a panel whose rows add up and are all explained; a hidden roll gets no panel. Nothing is posted to chat.

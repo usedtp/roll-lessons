@@ -8,9 +8,7 @@ export const cfg = {
   expanded: true,
   rollLog: true,
   hideZeroDamage: true,
-  reportButtons: true,
-  effectCheck: true,
-  gmTodo: true
+  reportButtons: true
 };
 
 export function registerSettings(onRulesChange) {
@@ -38,8 +36,6 @@ export function registerSettings(onRulesChange) {
   reg("rollLog", { scope: "world", type: Boolean, default: true, restricted: true });
   reg("hideZeroDamage", { scope: "world", type: Boolean, default: true });
   reg("reportButtons", { scope: "world", type: Boolean, default: true });
-  reg("effectCheck", { scope: "world", type: Boolean, default: true });
-  reg("gmTodo", { scope: "world", type: Boolean, default: true });
 }
 
 /** Read all cached values. Called once settings storage is fully loaded. */
