@@ -4,8 +4,7 @@ import { buildLessons, addReasons, kindFromHookNames, restoreParts, repairParts 
 import { injectPanels, onRulesLoaded } from "./render.mjs";
 import { logMessage, flushLog, LOG_DIR, isWriter, readAllLogs, listLogFiles } from "./log.mjs";
 import { markUsed } from "./effects.mjs";
-import { injectApplyCheck, registerApply } from "./apply.mjs";
-import { registerTodo } from "./gm-todo.mjs";
+import { watchOff } from "./offeffects.mjs";
 import { review } from "./review.mjs";
 import { log } from "./diag.mjs";
 import { suite } from "./selftest.mjs";
@@ -16,9 +15,9 @@ Hooks.once("init", () => {
   Hooks.on("dnd5e.postRollConfiguration", onPostRollConfiguration);
   Hooks.on("dnd5e.preConfigureInitiative", onPreConfigureInitiative);
   Hooks.on("dnd5e.renderChatMessage", injectPanels);
-  Hooks.on("dnd5e.renderChatMessage", injectApplyCheck);
   Hooks.on("createChatMessage", logMessage);
   Hooks.on("createChatMessage", message => { if (cfg.enabled) markUsed(message, isWriter); });
+  Hooks.on("createChatMessage", message => { if (message.isRoll) watchOff(message); });
   Hooks.on(`${MODULE_ID}.rulesLoaded`, onRulesLoaded);
   game.modules.get(MODULE_ID).api = {
     flushLog, LOG_DIR, listLogFiles, readAllLogs,
@@ -38,8 +37,6 @@ Hooks.once("ready", () => {
     cfg.enabled = false;
     ui.notifications.warn(game.i18n.localize("ROLLLESSONS.warn.system"));
   }
-  registerApply();
-  registerTodo();
   try {
     (game.modules.get("usedtp-logger")?.api ?? globalThis.UsedtpLogger)?.selfTest?.register(MODULE_ID, suite, { title: "Roll Lessons" });
   } catch (err) { log().error("self-test register", err); }

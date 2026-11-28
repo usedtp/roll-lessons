@@ -52,8 +52,8 @@ Open **Game Settings**, **Configure Settings**, **Roll Lessons**.
 | Roll log (GM) | On | Saves every roll's breakdown to `Data/roll-lessons-logs/`, one folder per day |
 | Hide damage that can only be 0 | On | Hides damage rolls that can only total 0, such as True Strike's extra damage below level 5 |
 | Error and Unclear buttons | On | Shows the report buttons under every breakdown |
-| GM to-do bar | On | Orange bar at the top of the GM's screen listing effects, damage and healing that still need applying, each with a fix button |
-| Effect check on spell and feature cards | On | Says when an effect (Rage, Mage Armor, Bless) never reached its creature, and applies it with one click |
+
+The GM to-do bar and the effect check on spell and feature cards moved to [Table Check](https://github.com/usedtp/table-check) in 1.8.0. With Table Check active, Roll Lessons still adds "effect turned off" items (Rage turned off) to its to-do bar.
 
 Full details, limits and troubleshooting: [USER-GUIDE.md](USER-GUIDE.md).
 

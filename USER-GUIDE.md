@@ -44,8 +44,6 @@ Open Game Settings, Configure Settings, Roll Lessons.
 | Roll log | World, GM only | On | Saves every roll's breakdown to `Data/roll-lessons-logs/YYYY-MM-DD/`, a new file every 30 seconds while rolls are made, written by the GM's browser. |
 | Hide damage that can only be 0 | World | On | Hides damage rolls with no dice and no bonus (for example True Strike's extra Radiant damage below level 5) from chat cards and breakdowns. The roll is kept in the data. |
 | Error and Unclear buttons | World | On | Shows the report buttons under every breakdown. |
-| GM to-do bar | World | On | Orange bar at the top of the GM's screen listing what the GM still needs to apply, each with a fix button. |
-| Effect check on spell and feature cards | World | On | Says when an effect from a spell or feature card never reached the creature it is for, and applies it with one click. |
 
 ## Reading a panel
 
@@ -127,26 +125,9 @@ The module does no work between rolls. It runs once when a roll is configured an
 - Saves against a spell or ability: how the DC is built (8 + spellcasting modifier + Proficiency Bonus), Succeeded or Failed, and what the spell says happens. This also appears on the one-line save results inside spell cards.
 - Damage: each target's Resistance, Immunity or Vulnerability to the damage type, its source, and the damage taken.
 
-## Effect check on spell and feature cards
+## GM to-do bar and effect check
 
-dnd5e applies a card's effects (Rage, Mage Armor, Bless, Shield) only when someone clicks Apply in the card, only to the selected tokens, and it skips creatures the clicking player doesn't own. When an effect is not applied, its modifiers never count: Mage Armor's Armor Class, Bless's 1d4, Rage Damage.
-
-Under each such card, the GM and the player who used it see a box when:
-- the effect is not on a creature it is for;
-- it is on the creature but turned off;
-- a hand-made copy with the same name changes nothing;
-- no target was selected, so it reached no one.
-
-The box says what the effect changes and has buttons: "Apply to (creatures)", "Apply to my targets" (target each creature first: hover over its token and press T), and, for touch spells such as Mage Armor, "Apply to (caster)". Creatures the player doesn't own are applied by the GM's browser, so a GM must be online. The box disappears once the effects are on, and is checked for as long as the effect lasts (at least an hour).
-
-## GM to-do bar
-
-dnd5e leaves several things for someone to apply by hand: effects from spell and feature cards, and damage and healing. When nobody does, the numbers are wrong without anyone noticing. The GM sees an orange bar at the top of the screen, plus a notice, whenever something needs applying:
-- an effect from a spell or feature card (Rage, Mage Armor, Bless, Shield) that is not on its creature 20 seconds after the card, or a card used with no target;
-- damage or healing rolled against a target whose hit points have not changed 45 seconds later;
-- an effect that is turned off but would have changed a roll just made, such as Rage.
-
-Click the bar to open it. Each item says what is wrong, why it matters, and has buttons: Apply, Apply to my targets, Apply full damage, Apply half damage, Apply healing, Turn on, Show message, Dismiss. An item disappears once it is fixed. Only the GM sees the bar; with more than one GM online, the active GM gets it.
+Moved to Table Check in Roll Lessons 1.8.0: https://github.com/usedtp/table-check. With Table Check active, Roll Lessons adds one kind of item to Table Check's GM to-do bar: an effect that is turned off but would have changed a roll just made, such as Rage, with a Turn on button.
 
 ## Reports
 

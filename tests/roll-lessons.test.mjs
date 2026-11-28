@@ -45,7 +45,6 @@ const { isEmptyRoll, flatTotal, diceSigns } = await import("../scripts/render.mj
 const { signedDiceTotal, batchPath } = await import("../scripts/log.mjs");
 const { resolve, describeFormula, pickSentence, conditionClauses, plainText } = await import("../scripts/text.mjs");
 const { appliedEarly, normalizeKey, explainReason } = await import("../scripts/effects.mjs");
-const { effectState } = await import("../scripts/apply.mjs");
 const report = await import("../scripts/report.mjs");
 const { review } = await import("../scripts/review.mjs");
 
@@ -230,14 +229,6 @@ eq(tdmg.off, [{ n: "Rage", why: "off", b: 2 }], "Rage turned off is listed as no
 const svp = buildLessons({ subject: mara, ability: "int" }, { parts: ["@mod"], data: { mod: 3 }, options: {} }, "save");
 eq(svp.i.find(i => /^prof\.none/.test(i[0])), ["prof.none.save", 0, "not proficient in Intelligence saving throws", "l"], "save no-proficiency wording");
 
-// 1.5.1: effect check on spell and feature cards
-const tmpl = { uuid: "Actor.c.Item.ma.ActiveEffect.t", name: "Mage Armor", changes: [{ key: "system.attributes.ac.calc", value: "mage" }] };
-const maAct = { uuid: "Actor.c.Item.ma.Activity.u" };
-const holder = effects => ({ effects });
-eq(effectState(tmpl, holder([]), maAct).state, "missing", "effect never applied");
-eq(effectState(tmpl, holder([{ name: "Mage Armor", disabled: false, _stats: { duplicateSource: tmpl.uuid }, changes: tmpl.changes }]), maAct).state, "ok", "applied copy found");
-eq(effectState(tmpl, holder([{ name: "Rage", disabled: true, origin: maAct.uuid, _stats: {}, changes: [] }].map(e => ({ ...e, name: "Mage Armor" }))), maAct).state, "off", "applied but turned off");
-eq(effectState(tmpl, holder([{ name: "Mage Armour", disabled: false, _stats: {}, changes: [] }]), maAct).state, "empty", "hand-made copy with no changes");
 
 process.stdout.write(`${pass} passed, ${fail} failed\n`);
 if (fail) process.exitCode = 1;

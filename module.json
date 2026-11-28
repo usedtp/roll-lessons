@@ -2,7 +2,7 @@
   "id": "roll-lessons",
   "title": "Roll Lessons",
   "description": "Adds a collapsible panel to dnd5e roll chat cards that shows every modifier on the roll, where it came from, and the rule behind it. Built to teach players how their numbers are made.",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "authors": [
     {
       "name": "Mick Kitor"
@@ -25,7 +25,7 @@
       "path": "lang/en.json"
     }
   ],
-  "socket": true,
+  "socket": false,
   "relationships": {
     "systems": [
       {
@@ -45,6 +45,17 @@
         "compatibility": {
           "minimum": "1.1.2"
         }
+      }
+    ],
+    "recommends": [
+      {
+        "id": "table-check",
+        "type": "module",
+        "manifest": "https://github.com/usedtp/table-check/releases/latest/download/module.json",
+        "compatibility": {
+          "minimum": "0.2.0"
+        },
+        "reason": "GM to-do bar and effect check moved to Table Check in Roll Lessons 1.8.0."
       }
     ]
   },
