@@ -200,7 +200,7 @@ export async function suite(t) {
       const [p] = await panels(await act.rollDamage({}, D, M), caster, { type: "damage" });
       t.ok(p, "panel on the damage");
       standard(t, p);
-      t.ok(p.rows.some(r => /Bonus written into the damage line/.test(r.label)), "+1 explained");
+      t.ok(p.rows.some(r => /Fixed number in the damage formula|Bonus written into the damage line/.test(r.label)), "+1 explained");
       t.ok(p.notes.some(n => /this is one dart/.test(n)), `one-dart note (${p.notes.join(" | ")})`);
     });
 

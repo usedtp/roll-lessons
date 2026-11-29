@@ -69,8 +69,17 @@ export function expectedSources({ config, rc, x, kind, effectNames }) {
     if (kind === "save") add("bonus", evalBonus(sys?.bonuses?.abilities?.save, data), effectNames(x.actor, k => k === "system.bonuses.abilities.save"));
     if (["check", "skill", "tool"].includes(kind)) add("bonus", evalBonus(sys?.bonuses?.abilities?.check, data), effectNames(x.actor, k => k === "system.bonuses.abilities.check"));
     if (kind === "initiative") add("bonus", evalBonus(sys?.attributes?.init?.bonus, data), effectNames(x.actor, k => k === "system.attributes.init.bonus"));
+    // dnd5e setting "initiativeDexTiebreaker": adds the initiative ability score / 100.
+    if (kind === "initiative" && tiebreakerOn()) {
+      const score = num(sys?.abilities?.[sys?.attributes?.init?.ability || "dex"]?.value);
+      if (score !== null) add("tiebreaker", score / 100);
+    }
   }
   return out;
+}
+
+function tiebreakerOn() {
+  try { return !!game.settings.get("dnd5e", "initiativeDexTiebreaker"); } catch (err) { return false; }
 }
 
 /**
