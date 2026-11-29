@@ -26,7 +26,6 @@ Open **Add-on Modules** and click **Update** next to Roll Lessons.
 - Every modifier with its value, name, and rule text: ability modifier, proficiency, Expertise, magic bonus, cover, conditions, situational bonuses.
 - Damage dice and flat bonuses, with the source of every number. Numbers dnd5e passes without a label are matched to the 2024 Player's Handbook sources for that roll, including two sources merged into one number (Strength +4 and Rage +2 shown as 6).
 - "No proficiency" rows that name the proficiencies the creature does have.
-- Bonuses added by Automated Conditions 5e, named by the effect that granted them.
 - Bonuses and penalties from effects, named with their source ("Penalty: Slivered, from the caster's Mind Sliver"), the rule sentence, the amount in words for formulas, and how long they last.
 - Conditions behind advantage or disadvantage, with their Player's Handbook rule text.
 - Timing warnings: an effect that applies to one roll only, one already used by an earlier roll, one applied before the save that decides it, and one past its duration.

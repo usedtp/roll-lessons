@@ -256,11 +256,6 @@
     "title": "Added after the roll was set up",
     "text": "This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review."
   },
-  "ac5eBonus": {
-    "title": "Bonus from Automated Conditions 5e",
-    "showSource": true,
-    "text": "Automated Conditions 5e added this bonus because the named effect or condition applies to this roll."
-  },
   "actorAttackBonus": {
     "title": "Attack bonus",
     "showSource": true,

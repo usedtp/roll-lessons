@@ -10,7 +10,7 @@ import { contributors, explainContributors, explainReason, explainEffect, exLabe
  * Stored format (roll.options.rollLessons), kept small because it is saved in every chat message:
  * { v: 2, k: kind, c: { a, s, m, p, l, cr, id }, ts?: True Strike (truestrike.mjs), i: [[ruleKey|null, value|formula, extra?, how?, explanations?], ...], r?: { a, d, o }, pp?: parts }
  * explanations: see effects.mjs. Advantage reasons are strings or explanations.
- * how: l = dnd5e label, r = known bonus field, a = Automated Conditions 5e, v = rule value match,
+ * how: l = dnd5e label, r = known bonus field, v = rule value match,
  *      c = combination of rule sources, s = sheet or effect search, x = unmatched
  * Rule text is not stored. It is looked up at render time.
  */
@@ -492,26 +492,11 @@ export function buildLessons(config, rc, kind) {
   return lessons;
 }
 
-/** Labels Automated Conditions 5e lists as bonuses in its chat tooltip. */
-function ac5eLabels(record) {
-  const html = String(record?.chatTooltip ?? "");
-  const text = html.replace(/<[^>]+>/g, "\n");
-  const names = [];
-  for (const line of text.split("\n")) {
-    const m = line.match(/^\s*(?:Bonus|Target Grants Bonus|Target grants bonus)\s*:\s*(.+)$/i);
-    if (m) names.push(...m[1].split(",").map(s => s.trim()).filter(Boolean));
-  }
-  return names.join(", ");
-}
-
 /**
  * Account for every number dnd5e passed without a label, in this order:
- * Automated Conditions 5e's record, one rule source, a combination of rule sources,
- * then every bonus setting and effect on the character and item.
+ * one rule source, a combination of rule sources, then every bonus setting and effect on the character and item.
  */
 function resolveLoose(lessons, state, rc, x, kind, config) {
-  const ac5e = rc?.options?.["automated-conditions-5e"];
-  const applied = (ac5e?.appliedParts ?? []).map(p => String(p).trim().replace(/^\+\s*/, ""));
   const sources = expectedSources({ config, rc, x, kind, effectNames });
   const used = new Set();
   // Sources already shown with a dnd5e label are not available again.
@@ -525,7 +510,6 @@ function resolveLoose(lessons, state, rc, x, kind, config) {
     if (item[0] !== "__loose") { out.push(item); continue; }
     const [, value, text] = item;
     const plain = String(text).trim().replace(/^\+\s*/, "");
-    if (applied.includes(plain)) { out.push(["ac5eBonus", value, ac5eLabels(ac5e) || undefined, "a"]); continue; }
     if (typeof value === "number") {
       const one = sources.findIndex((s, j) => !used.has(j) && s.v === value);
       if (one >= 0) {
