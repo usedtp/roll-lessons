@@ -67,7 +67,7 @@ Full details, limits and troubleshooting: [USER-GUIDE.md](USER-GUIDE.md).
 
 ## Self-test
 
-On the first load of each new version, usedtp Logger runs a self-test in the GM's browser with a test goblin: rule text, ability check, proficient and unproficient skill, forced Disadvantage, weapon attack and damage, and a hidden roll. Rolls are not posted to chat. The GM gets a whispered result; failures show in usedtp Logger under Roll Lessons.
+On the first load of each new version, usedtp Logger runs a self-test in the GM's browser with a test goblin and a test caster: rule text, ability check, proficient and unproficient skill, tool check, forced Disadvantage, an effect that gives Advantage, a save with a target number, concentration, initiative, weapon attack and damage, the natural 1 note, Magic Missile's one-dart note, healing labels, Advanced detail, a hidden roll, one listener per roll hook, and no page-wide `:has()` style rule. Rolls are not posted to chat. The GM gets a whispered result; failures show in usedtp Logger under Roll Lessons.
 
 ## Report a problem
 

@@ -1,9 +1,11 @@
 import { RuleBook } from "./rules.mjs";
+import { injectPanels } from "./render.mjs";
 
 /*
  * Live self-test, run by usedtp Logger in the GM's browser once per module version.
- * Uses a test goblin (CR 1, Proficiency Bonus +2, Strength 16) made for the run. Rolls are made with
- * create: false, so nothing is posted to chat. Each roll is rendered to check the panel.
+ * Uses a test goblin (CR 1, Proficiency Bonus +2, Strength 16) and a test caster (Intelligence 16)
+ * made for the run. Rolls are made with create: false, so nothing is posted to chat.
+ * Each roll is rendered to check the panel.
  */
 
 const D = { configure: false };
@@ -21,10 +23,12 @@ async function panels(rolls, actor, { type = "base", visible = true } = {}) {
     const rows = [...p.querySelectorAll(".rl-row")].map(r => ({
       v: r.querySelector(".rl-value")?.textContent.trim() ?? "",
       label: r.querySelector(".rl-label")?.textContent.trim() ?? "",
+      text: r.querySelector(".rl-text")?.textContent.trim() ?? "",
       unknown: r.classList.contains("rl-unknown")
     }));
     const notes = [...p.querySelectorAll(".rl-note")].map(n => n.textContent.replace(/\s+/g, " ").trim());
-    return { roll: msg.rolls[i], rows, notes, total: Number(p.querySelector(".rl-total .rl-value")?.textContent) };
+    const total = Number(p.querySelector(".rl-total .rl-value")?.textContent);
+    return { roll: msg.rolls[i], rows, notes, total, textCount: p.querySelectorAll(".rl-text").length };
   });
 }
 
@@ -47,6 +51,7 @@ export async function suite(t) {
       abilities: { str: { value: 16 }, dex: { value: 14 } },
       details: { cr: 1 },
       skills: { ath: { value: 1 } },
+      tools: { thief: { value: 1, ability: "dex" } },
       attributes: { hp: { value: 10, max: 10 } }
     },
     prototypeToken: { actorLink: true }
@@ -102,5 +107,130 @@ export async function suite(t) {
   await t.step("a hidden roll shows no panel", async () => {
     const shown = await panels(await goblin.rollAbilityCheck({ ability: "str" }, D, M), goblin, { visible: false });
     t.equal(shown.length, 0, "no panel");
+  });
+
+  await t.step("an effect that gives Advantage is named", async () => {
+    const [effect] = await goblin.createEmbeddedDocuments("ActiveEffect", [{
+      name: "Test Advantage", img: "icons/svg/aura.svg",
+      changes: [{ key: "system.abilities.str.check.roll.mode", type: "add", value: 1 }]
+    }]);
+    try {
+      const [p] = await panels(await goblin.rollAbilityCheck({ ability: "str" }, D, M), goblin);
+      t.ok(p, "panel on the check");
+      standard(t, p);
+      t.ok(p.notes.some(n => /Advantage.*Test Advantage/.test(n)), `Advantage note names the effect (${p.notes.join(" | ")})`);
+    } finally {
+      await effect.delete();
+    }
+  });
+
+  await t.step("tool check with proficiency", async () => {
+    const [p] = await panels(await goblin.rollToolCheck({ tool: "thief" }, D, M), goblin);
+    t.ok(p, "panel on the tool check");
+    standard(t, p);
+    t.ok(p.rows.some(r => /Proficiency/.test(r.label)), "Proficiency row");
+  });
+
+  await t.step("save with a target number says what it needs", async () => {
+    const [p] = await panels(await goblin.rollSavingThrow({ ability: "dex", target: 13 }, D, M), goblin);
+    t.ok(p, "panel on the save");
+    standard(t, p);
+    t.ok(p.notes.some(n => /Target number|13/.test(n)), `target note (${p.notes.join(" | ")})`);
+  });
+
+  await t.step("concentration save", async () => {
+    const [p] = await panels(await goblin.rollConcentration({}, D, M), goblin);
+    t.ok(p, "panel on the concentration save");
+    standard(t, p);
+  });
+
+  await t.step("initiative roll", async () => {
+    const roll = goblin.getInitiativeRoll();
+    await roll.evaluate();
+    const [p] = await panels(roll, goblin);
+    t.ok(p, "panel on initiative");
+    standard(t, p);
+  });
+
+  await t.step("a natural 1 on an attack gets its note", async () => {
+    // Foundry maps fixed dice one way or the other depending on the build: try both ends.
+    let rolls;
+    for (const u of [0.01, 0.99]) {
+      t.fixDice(u);
+      rolls = await attack().rollAttack({}, D, M);
+      if (rolls?.[0]?.dice?.[0]?.total === 1) break;
+    }
+    t.fixDice(0.53);
+    t.equal(rolls?.[0]?.dice?.[0]?.total, 1, "d20 landed on 1");
+    const [p] = await panels(rolls, goblin);
+    t.ok(p, "panel on the attack");
+    standard(t, p);
+    t.ok(p.notes.some(n => /Natural 1/.test(n)), `Natural 1 note (${p.notes.join(" | ")})`);
+  });
+
+  await t.step("Advanced detail hides rule text", async () => {
+    const before = game.settings.get("roll-lessons", "detail");
+    await game.settings.set("roll-lessons", "detail", "advanced");
+    try {
+      const [p] = await panels(await goblin.rollAbilityCheck({ ability: "str" }, D, M), goblin);
+      t.ok(p, "panel on the check");
+      t.ok(p.textCount <= 1, `rule text lines in Advanced: ${p.textCount}`);
+    } finally {
+      await game.settings.set("roll-lessons", "detail", before);
+    }
+  });
+
+  if (game.packs.get("dnd5e.spells24")) {
+    const caster = await t.actor({
+      name: "Test Caster", type: "npc",
+      system: {
+        abilities: { int: { value: 16 }, wis: { value: 14 } },
+        attributes: { spellcasting: "int", hp: { value: 10, max: 10 } },
+        details: { cr: 1, spellLevel: 3 }
+      },
+      prototypeToken: { actorLink: true }
+    });
+    const spells = await t.items(caster, "dnd5e.spells24", ["Magic Missile", "Healing Word"]);
+    const missile = spells.find(i => i.name === "Magic Missile");
+    const word = spells.find(i => i.name === "Healing Word");
+
+    await t.step("Magic Missile says it is one dart", async () => {
+      const act = missile.system.activities.find(a => a.damage?.parts?.length);
+      t.ok(act, "Magic Missile has a damage activity");
+      const [p] = await panels(await act.rollDamage({}, D, M), caster, { type: "damage" });
+      t.ok(p, "panel on the damage");
+      standard(t, p);
+      t.ok(p.rows.some(r => /Fixed number in the damage formula|Bonus written into the damage line/.test(r.label)), "+1 explained");
+      t.ok(p.notes.some(n => /this is one dart/.test(n)), `one-dart note (${p.notes.join(" | ")})`);
+    });
+
+    await t.step("healing is labelled as healing", async () => {
+      const act = word.system.activities.find(a => a.type === "heal");
+      t.ok(act, "Healing Word has a heal activity");
+      const [p] = await panels(await act.rollDamage({}, D, M), caster, { type: "damage" });
+      t.ok(p, "panel on the healing");
+      standard(t, p);
+      t.ok(p.rows.some(r => /Healing dice/.test(r.label)), "Healing dice row");
+      t.ok(!p.rows.some(r => /Damage usually/.test(r.text)), "no damage wording");
+    });
+  }
+
+  await t.step("each roll hook has one Roll Lessons listener", async () => {
+    const want = {
+      "dnd5e.postBuildRollConfig": e => e.fn?.name === "onPostBuildRollConfig",
+      "dnd5e.postRollConfiguration": e => e.fn?.name === "onPostRollConfiguration",
+      "dnd5e.preConfigureInitiative": e => e.fn?.name === "onPreConfigureInitiative",
+      "dnd5e.renderChatMessage": e => e.fn === injectPanels
+    };
+    for (const [hook, mine] of Object.entries(want)) {
+      t.equal((Hooks.events[hook] ?? []).filter(mine).length, 1, `listeners on ${hook}`);
+    }
+  });
+
+  await t.step("no page-wide :has() style rule", async () => {
+    const found = [...document.styleSheets].some(sheet => {
+      try { return [...sheet.cssRules].some(r => r.selectorText?.includes(":has(> .roll-lessons)")); } catch (err) { return false; }
+    });
+    t.ok(!found, "no :has(> .roll-lessons) selector");
   });
 }

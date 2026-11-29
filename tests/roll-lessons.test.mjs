@@ -229,6 +229,17 @@ eq(tdmg.off, [{ n: "Rage", why: "off", b: 2 }], "Rage turned off is listed as no
 const svp = buildLessons({ subject: mara, ability: "int" }, { parts: ["@mod"], data: { mod: 3 }, options: {} }, "save");
 eq(svp.i.find(i => /^prof\.none/.test(i[0])), ["prof.none.save", 0, "not proficient in Intelligence saving throws", "l"], "save no-proficiency wording");
 
+// 1.9.0: the dnd5e Dexterity tiebreaker on initiative is named, not "Not from a Player's Handbook rule"
+{
+  const getSetting = game.settings.get;
+  game.settings.get = (ns, key) => (ns === "dnd5e" && key === "initiativeDexTiebreaker") ? true : getSetting(ns, key);
+  const quick = { documentName: "Actor", name: "Test Goblin", uuid: "Actor.tg", items: [], appliedEffects: [], effects: [],
+    system: { abilities: { dex: { value: 14, mod: 2 } }, attributes: { prof: 2, init: { ability: "dex", prof: {} } } } };
+  const ini = buildLessons({ subject: quick, hookNames: ["initiative"] }, { parts: ["@mod", "0.14"], data: { mod: 2 }, options: {} }, "initiative");
+  game.settings.get = getSetting;
+  eq(ini.i.some(i => i[0] === "tiebreaker" && i[1] === 0.14), true, "initiative tiebreaker named");
+}
+
 
 process.stdout.write(`${pass} passed, ${fail} failed\n`);
 if (fail) process.exitCode = 1;

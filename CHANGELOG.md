@@ -3,6 +3,12 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.9.0
+
+- The live self-test now also checks: tool check, an effect that gives Advantage is named, a save with a target number, concentration, initiative, the natural 1 note on attacks, Magic Missile's one-dart note, healing labels, Advanced detail hides rule text, one Roll Lessons listener per roll hook, and no page-wide `:has()` style rule. It uses a test caster as well as the test goblin.
+- Fixed: with dnd5e's "Dexterity tiebreaker" setting on, the initiative panel named the small decimal (for example +0.14) as "Not from a Player's Handbook rule". It is now labelled "Initiative tiebreaker". Found by the new self-test.
+- Removed `qa/roll-lessons-qa.js`. It needed one world's characters; its checks are now in the self-test.
+
 ## 1.8.0
 
 - The GM to-do bar and the effect check on spell and feature cards moved to Table Check 0.2.0. Their two settings are gone from Roll Lessons.

@@ -148,13 +148,13 @@ Panel rows Roll Lessons could not explain, and errors inside Roll Lessons, are l
 
 The roll log is the dataset of every roll's breakdown. The GM's browser writes it to `Data/roll-lessons-logs/`. Each day has its own folder; each file holds the rolls of up to 30 seconds. Reports are not in it (see Reports). There is no limit per day. Files from version 1.4.0 and earlier (`YYYY-MM-DD.json`) stay readable. Only the GM's browser writes, so the log only records rolls while a GM is logged in.
 
-`qa/roll-lessons-review.js` reads every roll log file and lists the rolls the module flagged itself (numbers matched without a dnd5e label, unaccounted totals, effects with no rule sentence, timing warnings), plus reports and panel issues saved in the roll log before 1.6.0. Run it as a GM in the Console like the QA test.
+`qa/roll-lessons-review.js` reads every roll log file and lists the rolls the module flagged itself (numbers matched without a dnd5e label, unaccounted totals, effects with no rule sentence, timing warnings), plus reports and panel issues saved in the roll log before 1.6.0. To run it, log in as a GM, press F12, open the Console, paste the whole file and press Enter.
 
 ## QA test
 
 `qa/roll-lessons-bench.js` is the full bench. It creates a "Roll Lessons QA" actor folder, QA NPCs and a "Roll Lessons QA" scene (once), rolls every weapon and spell from your compendiums against QA targets, checks each breakdown against the Player's Handbook, and deletes its whispered test messages at the end. Its "effects" phase adds and removes test effects on the QA NPCs (a Mind Sliver penalty, a formula skill bonus, Bless and Poisoned) to check sources, rule sentences, durations and timing warnings, and its "log" phase sends one test report and marks it "won't fix".
 
-`qa/roll-lessons-qa.js` tests every roll type with this world's characters. It is read-only: nothing is posted to chat and no character data changes. To run it, log in as a GM, press F12, open the Console, paste the whole file and press Enter. It returns a pass, fail and skip count with details for each test.
+The live self-test (run by usedtp Logger after each update) checks every roll type on test actors it makes and removes. See README.md, Self-test.
 
 ## Troubleshooting
 
