@@ -33,6 +33,10 @@
         "name": "Hide damage that can only be 0",
         "hint": "Hides damage rolls with no dice and no bonus, such as True Strike's extra Radiant damage below level 5, from chat cards and breakdowns. The roll is kept in the data."
       },
+      "trueStrikeNote": {
+        "name": "True Strike reminder",
+        "hint": "On weapon attacks, remind a creature that knows True Strike to cast it, or to roll the weapon's Spellcasting Attack."
+      },
       "reportButtons": {
         "name": "Error and Unclear buttons",
         "hint": "Show two buttons under every breakdown so players and the GM can report a wrong or unclear explanation. Reports are sent through usedtp Logger; the GM reads them in usedtp Logger's Log viewer."
@@ -125,6 +129,18 @@
       "sent": "Report sent to the GM.",
       "logged": "Report saved in the log.",
       "queued": "No GM is online. Your report is saved in this browser and will be sent when a GM connects."
+    },
+    "trueStrike": {
+      "titleA": "True Strike.",
+      "textSwapDice": "You know True Strike. Cast it instead of attacking, and this attack uses {spell} ({n}) instead of {attack} ({m}) and deals {dice} extra Radiant damage. True Strike takes your action and makes one attack.",
+      "textSwap": "You know True Strike. Cast it instead of attacking, and this attack uses {spell} ({n}) instead of {attack} ({m}). True Strike takes your action and makes one attack.",
+      "textDice": "You know True Strike. Cast it instead of attacking, and this attack deals {dice} extra Radiant damage. True Strike takes your action and makes one attack.",
+      "extraAttack": "Your Attack action gives you more than one attack. True Strike gives one.",
+      "wouldHit": "With True Strike this roll would have been {total}, a hit against AC {ac}.",
+      "fixA": "How to fix: next time, cast True Strike, pick this weapon, then roll the weapon's Spellcasting Attack.",
+      "titleB": "True Strike not used.",
+      "textB": "True Strike is on this weapon, but this roll used its normal Attack, so it used {attack} ({m}), not {spell} ({n}).",
+      "fixB": "How to fix: roll the weapon's Spellcasting Attack instead. True Strike ends at the start of your next turn."
     },
     "fix": {
       "theRightAbility": "the right ability",

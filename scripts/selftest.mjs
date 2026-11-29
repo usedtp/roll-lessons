@@ -26,9 +26,10 @@ async function panels(rolls, actor, { type = "base", visible = true } = {}) {
       text: r.querySelector(".rl-text")?.textContent.trim() ?? "",
       unknown: r.classList.contains("rl-unknown")
     }));
+    const strike = p.querySelector(".rl-truestrike")?.textContent.replace(/\s+/g, " ").trim() ?? "";
     const notes = [...p.querySelectorAll(".rl-note")].map(n => n.textContent.replace(/\s+/g, " ").trim());
     const total = Number(p.querySelector(".rl-total .rl-value")?.textContent);
-    return { roll: msg.rolls[i], rows, notes, total, textCount: p.querySelectorAll(".rl-text").length };
+    return { roll: msg.rolls[i], rows, notes, strike, total, textCount: p.querySelectorAll(".rl-text").length };
   });
 }
 
@@ -39,6 +40,81 @@ function standard(t, p) {
   t.equal(sum, p.roll.total, "rows add up to the roll total");
   const bad = p.rows.filter(r => r.unknown || /Source not found|Unnamed effect|Not identified|Not from a Player's Handbook rule|Added after the roll/.test(r.label));
   t.equal(bad.map(r => r.label).join(", "), "", "no unexplained rows");
+}
+
+/** True Strike reminder: a level 5 caster with a Light Crossbow, before and after the cantrip. */
+async function trueStrike(t, goblinAttack, goblin) {
+  const caster = await t.actor({
+    name: "Test Caster", type: "npc",
+    system: {
+      abilities: { cha: { value: 16 }, dex: { value: 14 } },
+      attributes: { spellcasting: "cha", hp: { value: 30, max: 30 } },
+      details: { cr: 1 }
+    },
+    prototypeToken: { actorLink: true }
+  });
+  const [sorcerer] = await t.items(caster, "dnd5e.classes24", ["Sorcerer"]);
+  await sorcerer.update({ "system.levels": 5 });
+  const [bow] = await t.items(caster, "dnd5e.equipment24", ["Light Crossbow"]);
+  await bow.update({ "system.proficient": 1 });
+  const [spell] = await t.items(caster, "dnd5e.spells24", ["True Strike"]);
+  const weapon = () => caster.items.get(bow.id);
+  const attacks = () => weapon().system.activities.filter(a => a.type === "attack");
+  const normal = () => attacks().find(a => a.attack.ability !== "spellcasting");
+  const spellAttack = () => attacks().find(a => a.attack.ability === "spellcasting");
+  const shot = async activity => {
+    const [p] = await panels(await activity.rollAttack({}, D, M), caster);
+    t.ok(p, "panel on the attack");
+    standard(t, p);
+    return p;
+  };
+
+  const before = { note: game.settings.get("roll-lessons", "trueStrikeNote"), detail: game.settings.get("roll-lessons", "detail") };
+  await game.settings.set("roll-lessons", "trueStrikeNote", true);
+  await game.settings.set("roll-lessons", "detail", "beginner");
+  try {
+    await t.step("a crossbow attack without True Strike gets the reminder", async () => {
+      const p = await shot(normal());
+      t.ok(/Charisma \(\+3\) instead of Dexterity \(\+2\)/.test(p.strike), `abilities named (${p.strike})`);
+      t.ok(/1d6 extra Radiant/.test(p.strike), `Radiant dice named (${p.strike})`);
+    });
+
+    await t.step("with the setting off there is no True Strike row", async () => {
+      await game.settings.set("roll-lessons", "trueStrikeNote", false);
+      try {
+        t.equal((await shot(normal())).strike, "", "no row");
+      } finally {
+        await game.settings.set("roll-lessons", "trueStrikeNote", true);
+      }
+    });
+
+    await t.step("a creature without True Strike gets no reminder", async () => {
+      const [p] = await panels(await goblinAttack().rollAttack({}, D, M), goblin);
+      t.ok(p, "panel on the attack");
+      t.equal(p.strike, "", "no row");
+    });
+
+    await t.step("the normal Attack on a True Strike weapon says it was not used", async () => {
+      const cast = spell.system.activities.find(a => a.type === "enchant");
+      t.ok(cast, "True Strike has an enchant activity");
+      const profile = cast.effects.find(e => spell.effects.get(e._id)?.name === "Ranged Weapon")?._id;
+      t.ok(profile, "ranged enchantment profile");
+      const usage = await cast.use({ subsequentActions: false, consume: false, enchantmentProfile: profile }, D);
+      await cast.applyEnchantment(profile, weapon(), { chatMessage: usage.message });
+      await t.waitFor(() => spellAttack(), { timeout: 10000 });
+      const p = await shot(normal());
+      t.ok(/True Strike not used\./.test(p.strike), `Case B (${p.strike})`);
+      t.ok(/Dexterity \(\+2\), not Charisma \(\+3\)/.test(p.strike), `abilities named (${p.strike})`);
+    });
+
+    await t.step("the Spellcasting Attack gets no True Strike row", async () => {
+      t.ok(spellAttack(), "weapon has a Spellcasting Attack");
+      t.equal((await shot(spellAttack())).strike, "", "no row");
+    });
+  } finally {
+    await game.settings.set("roll-lessons", "trueStrikeNote", before.note);
+    await game.settings.set("roll-lessons", "detail", before.detail);
+  }
 }
 
 export async function suite(t) {
@@ -214,6 +290,8 @@ export async function suite(t) {
       t.ok(!p.rows.some(r => /Damage usually/.test(r.text)), "no damage wording");
     });
   }
+
+  if (game.packs.get("dnd5e.spells24") && game.packs.get("dnd5e.classes24")) await trueStrike(t, attack, goblin);
 
   await t.step("each roll hook has one Roll Lessons listener", async () => {
     const want = {

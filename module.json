@@ -2,7 +2,7 @@
   "id": "roll-lessons",
   "title": "Roll Lessons",
   "description": "Adds a collapsible panel to dnd5e roll chat cards that shows every modifier on the roll, where it came from, and the rule behind it. Built to teach players how their numbers are made.",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "authors": [
     {
       "name": "Mick Kitor"
@@ -10,7 +10,7 @@
   ],
   "compatibility": {
     "minimum": "14",
-    "verified": "14.369"
+    "verified": "14.371"
   },
   "esmodules": [
     "scripts/main.mjs"

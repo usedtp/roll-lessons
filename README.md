@@ -52,6 +52,7 @@ Open **Game Settings**, **Configure Settings**, **Roll Lessons**.
 | Roll log (GM) | On | Saves every roll's breakdown to `Data/roll-lessons-logs/`, one folder per day |
 | Hide damage that can only be 0 | On | Hides damage rolls that can only total 0, such as True Strike's extra damage below level 5 |
 | Error and Unclear buttons | On | Shows the report buttons under every breakdown |
+| True Strike reminder | On | On weapon attacks, says when casting True Strike or rolling its Spellcasting Attack would have been better |
 
 The GM to-do bar and the effect check on spell and feature cards moved to [Table Check](https://github.com/usedtp/table-check) in 1.8.0. With Table Check active, Roll Lessons still adds "effect turned off" items (Rage turned off) to its to-do bar.
 
@@ -67,7 +68,7 @@ Full details, limits and troubleshooting: [USER-GUIDE.md](USER-GUIDE.md).
 
 ## Self-test
 
-On the first load of each new version, usedtp Logger runs a self-test in the GM's browser with a test goblin and a test caster: rule text, ability check, proficient and unproficient skill, tool check, forced Disadvantage, an effect that gives Advantage, a save with a target number, concentration, initiative, weapon attack and damage, the natural 1 note, Magic Missile's one-dart note, healing labels, Advanced detail, a hidden roll, one listener per roll hook, and no page-wide `:has()` style rule. Rolls are not posted to chat. The GM gets a whispered result; failures show in usedtp Logger under Roll Lessons.
+On the first load of each new version, usedtp Logger runs a self-test in the GM's browser with a test goblin and a test caster: rule text, ability check, proficient and unproficient skill, tool check, forced Disadvantage, an effect that gives Advantage, a save with a target number, concentration, initiative, weapon attack and damage, the natural 1 note, Magic Missile's one-dart note, healing labels, Advanced detail, the True Strike reminder (a level 5 test caster with a Light Crossbow, before and after casting, with the setting off, and a goblin without the spell), a hidden roll, one listener per roll hook, and no page-wide `:has()` style rule. Rolls are not posted to chat. The GM gets a whispered result; failures show in usedtp Logger under Roll Lessons.
 
 ## Report a problem
 

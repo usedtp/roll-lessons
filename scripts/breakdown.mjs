@@ -3,11 +3,12 @@ import { RuleBook } from "./rules.mjs";
 import { cfg, MODULE_ID } from "./settings.mjs";
 import { expectedSources, findCombination } from "./phb.mjs";
 import { resolve, HAS_DICE } from "./text.mjs";
+import { trueStrikeData } from "./truestrike.mjs";
 import { contributors, explainContributors, explainReason, explainEffect, exLabel, rollFields, normalizeKey, effectOrigin } from "./effects.mjs";
 
 /*
  * Stored format (roll.options.rollLessons), kept small because it is saved in every chat message:
- * { v: 2, k: kind, c: { a, s, m, p, l, cr, id }, i: [[ruleKey|null, value|formula, extra?, how?, explanations?], ...], r?: { a, d, o }, pp?: parts }
+ * { v: 2, k: kind, c: { a, s, m, p, l, cr, id }, ts?: True Strike (truestrike.mjs), i: [[ruleKey|null, value|formula, extra?, how?, explanations?], ...], r?: { a, d, o }, pp?: parts }
  * explanations: see effects.mjs. Advantage reasons are strings or explanations.
  * how: l = dnd5e label, r = known bonus field, a = Automated Conditions 5e, v = rule value match,
  *      c = combination of rule sources, s = sheet or effect search, x = unmatched
@@ -477,6 +478,12 @@ export function buildLessons(config, rc, kind) {
   lessons.pp = parts.map(String);
   if (kind === "damage") rageCheck(config, rc, x, lessons);
   if (kind === "attack" || kind === "damage") abilityReason(config, rc, x, lessons, kind);
+  if (kind === "attack") {
+    try {
+      const ts = trueStrikeData(config, x);
+      if (ts) lessons.ts = ts;
+    } catch (err) { log().error("true strike check failed", err); }
+  }
   try {
     const off = inactiveEffects(x, kind, state.actionType, rc?.data ?? {});
     if (off) lessons.off = off;
