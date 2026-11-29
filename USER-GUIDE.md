@@ -120,7 +120,7 @@ The module does no work between rolls. It runs once when a roll is configured an
 
 ## What each panel explains
 
-- Every number in the total, with its rule and source: ability modifier, proficiency (or "No proficiency" with the proficiencies the creature does have), Expertise, Rage, magic bonuses, item and feature bonuses, effects, and bonuses added by Automated Conditions 5e.
+- Every number in the total, with its rule and source: ability modifier, proficiency (or "No proficiency" with the proficiencies the creature does have), Expertise, Rage, magic bonuses, item and feature bonuses, and effects.
 - Numbers dnd5e passes without a label are matched to the 2024 Player's Handbook sources for that roll type, including two sources merged into one number (for example Strength +4 and Rage +2 shown as 6).
 - Attacks: Hit or Miss against each target's Armor Class.
 - Saves against a spell or ability: how the DC is built (8 + spellcasting modifier + Proficiency Bonus), Succeeded or Failed, and what the spell says happens. This also appears on the one-line save results inside spell cards.

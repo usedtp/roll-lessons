@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.10.1
+
+- Removed the naming of bonuses added by Automated Conditions 5e, and the `ac5eApplied` field in new roll log entries.
+- Kept: the repair for damage formulas that another module splits inside brackets.
+
 ## 1.10.0
 
 - New: True Strike reminder on weapon attacks. A creature that knows True Strike and attacks without casting it is told what the cantrip would have added, when it would help. A weapon that carries True Strike but rolls its normal Attack is flagged. A missed attack says when True Strike would have hit.

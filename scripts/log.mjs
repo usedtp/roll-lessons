@@ -62,7 +62,6 @@ function summarize(message) {
       total: roll.total,
       parts: L.pp,
       items,
-      ac5eApplied: roll.options?.["automated-conditions-5e"]?.appliedParts ?? [],
       // Items not labelled by dnd5e: v/c = rule match, s = sheet search, x = unmatched.
       review: items.filter(it => ["v", "c", "s", "x"].includes(it.how)).map(it => `${it.how}:${it.key}=${it.value}`),
       unaccounted: (roll.isCritical || roll.options?.isCritical) ? null : (roll.total ?? 0) - dice - numeric,
