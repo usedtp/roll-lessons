@@ -3,6 +3,14 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.11.0
+
+- True Strike reminder: no reminder for a weapon the cantrip cannot use (not proficient, or worth less than 1 CP). A simple or martial weapon with no price set still counts.
+- New: a weapon that carries True Strike but fails one of those checks says the cantrip cannot use it.
+- Thirsting Blade and Devouring Blade now bring the Extra Attack line, on the pact weapon only.
+- On a pact weapon, the reminder names an ability change only when True Strike beats the pact weapon's own Spellcasting Attack.
+- The live self-test has six more steps for these.
+
 ## 1.10.1
 
 - Removed the naming of bonuses added by Automated Conditions 5e, and the `ac5eApplied` field in new roll log entries.

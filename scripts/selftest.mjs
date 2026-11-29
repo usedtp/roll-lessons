@@ -117,6 +117,99 @@ async function trueStrike(t, goblinAttack, goblin) {
   }
 }
 
+/** True Strike weapon check and Thirsting Blade (1.11.0). A second level 5 caster. */
+async function trueStrikeWeapons(t) {
+  const caster = await t.actor({
+    name: "Test Caster", type: "npc",
+    system: {
+      abilities: { cha: { value: 16 }, dex: { value: 14 } },
+      attributes: { spellcasting: "cha", hp: { value: 30, max: 30 } },
+      details: { cr: 1 }
+    },
+    prototypeToken: { actorLink: true }
+  });
+  const [sorcerer] = await t.items(caster, "dnd5e.classes24", ["Sorcerer"]);
+  await sorcerer.update({ "system.levels": 5 });
+  const [bow] = await t.items(caster, "dnd5e.equipment24", ["Light Crossbow"]);
+  const [club] = await t.items(caster, "dnd5e.equipment24", ["Club"]);
+  const [sword] = await t.items(caster, "dnd5e.equipment24", ["Longsword"]);
+  const [spell] = await t.items(caster, "dnd5e.spells24", ["True Strike"]);
+  const item = id => caster.items.get(id);
+  const attacks = id => item(id).system.activities.filter(a => a.type === "attack");
+  const shot = async id => {
+    const activity = attacks(id).find(a => a.attack.ability !== "spellcasting") ?? attacks(id)[0];
+    const [p] = await panels(await activity.rollAttack({}, D, M), caster);
+    t.ok(p, "panel on the attack");
+    standard(t, p);
+    return p;
+  };
+  const price = (value, denomination) => item(club.id).update({ "system.price.value": value, "system.price.denomination": denomination });
+  const enchant = async (source, effectName, target) => {
+    const act = source.system.activities.find(a => a.type === "enchant");
+    t.ok(act, `${source.name} has an enchant activity`);
+    const profile = (act.effects.find(e => source.effects.get(e._id)?.name === effectName) ?? act.effects[0])?._id;
+    t.ok(profile, "enchantment profile");
+    const usage = await act.use({ subsequentActions: false, consume: false, enchantmentProfile: profile }, D);
+    await act.applyEnchantment(profile, item(target), { chatMessage: usage?.message });
+  };
+
+  const before = { note: game.settings.get("roll-lessons", "trueStrikeNote"), detail: game.settings.get("roll-lessons", "detail") };
+  await game.settings.set("roll-lessons", "trueStrikeNote", true);
+  await game.settings.set("roll-lessons", "detail", "beginner");
+  try {
+    await t.step("a weapon without proficiency gets no True Strike row", async () => {
+      await item(bow.id).update({ "system.proficient": 0 });
+      try {
+        t.equal((await shot(bow.id)).strike, "", "no row");
+      } finally {
+        await item(bow.id).update({ "system.proficient": 1 });
+      }
+    });
+
+    await t.step("a weapon worth less than 1 CP gets no True Strike row", async () => {
+      await price(0.5, "cp");
+      t.equal((await shot(club.id)).strike, "", "no row");
+    });
+
+    await t.step("a simple weapon with no price set still gets the reminder", async () => {
+      await price(0, "gp");
+      const p = await shot(club.id);
+      t.ok(/True Strike\..*1d6 extra Radiant/.test(p.strike), `Case A (${p.strike})`);
+    });
+
+    await t.step("True Strike on a weapon worth less than 1 CP says it cannot use it", async () => {
+      await price(0.5, "cp");
+      await enchant(spell, "True Strike", club.id);
+      await t.waitFor(() => attacks(club.id).some(a => a.attack.ability === "spellcasting"), { timeout: 10000 });
+      const p = await shot(club.id);
+      t.ok(/True Strike cannot use this weapon\./.test(p.strike), `Case C (${p.strike})`);
+      t.ok(/worth less than 1 CP\./.test(p.strike), `price named (${p.strike})`);
+      t.ok(!/not proficient with this weapon/.test(p.strike), `proficiency not named (${p.strike})`);
+    });
+
+    await t.step("Thirsting Blade on the pact weapon adds the Extra Attack line", async () => {
+      const [pact] = await t.items(caster, "dnd5e.classes24", ["Pact of the Blade"]);
+      const [blade] = await t.items(caster, "dnd5e.classes24", ["Thirsting Blade"]);
+      t.ok(pact && blade, "Pact of the Blade and Thirsting Blade added");
+      await enchant(pact, "Pact Weapon", sword.id);
+      await t.waitFor(() => attacks(sword.id).some(a => a.attack.ability === "spellcasting"), { timeout: 10000 });
+      const p = await shot(sword.id);
+      t.ok(/True Strike\..*1d6 extra Radiant/.test(p.strike), `Case A (${p.strike})`);
+      t.ok(/more than one attack/.test(p.strike), `Extra Attack line (${p.strike})`);
+      t.ok(!/instead of Strength/.test(p.strike), `no ability change on the pact weapon (${p.strike})`);
+    });
+
+    await t.step("another weapon gets the reminder without the Extra Attack line", async () => {
+      const p = await shot(bow.id);
+      t.ok(/True Strike\..*1d6 extra Radiant/.test(p.strike), `Case A (${p.strike})`);
+      t.ok(!/more than one attack/.test(p.strike), `no Extra Attack line (${p.strike})`);
+    });
+  } finally {
+    await game.settings.set("roll-lessons", "trueStrikeNote", before.note);
+    await game.settings.set("roll-lessons", "detail", before.detail);
+  }
+}
+
 export async function suite(t) {
   if (!game.settings.get("roll-lessons", "enabled")) return t.skip("Roll Lessons is turned off in this world");
   if (!game.packs.get("dnd5e.equipment24")) return t.skip("dnd5e.equipment24 compendium not found");
@@ -291,7 +384,10 @@ export async function suite(t) {
     });
   }
 
-  if (game.packs.get("dnd5e.spells24") && game.packs.get("dnd5e.classes24")) await trueStrike(t, attack, goblin);
+  if (game.packs.get("dnd5e.spells24") && game.packs.get("dnd5e.classes24")) {
+    await trueStrike(t, attack, goblin);
+    await trueStrikeWeapons(t);
+  }
 
   await t.step("each roll hook has one Roll Lessons listener", async () => {
     const want = {

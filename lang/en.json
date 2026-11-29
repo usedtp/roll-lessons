@@ -140,7 +140,12 @@
       "fixA": "How to fix: next time, cast True Strike, pick this weapon, then roll the weapon's Spellcasting Attack.",
       "titleB": "True Strike not used.",
       "textB": "True Strike is on this weapon, but this roll used its normal Attack, so it used {attack} ({m}), not {spell} ({n}).",
-      "fixB": "How to fix: roll the weapon's Spellcasting Attack instead. True Strike ends at the start of your next turn."
+      "fixB": "How to fix: roll the weapon's Spellcasting Attack instead. True Strike ends at the start of your next turn.",
+      "titleC": "True Strike cannot use this weapon.",
+      "textC": "True Strike needs a weapon you are proficient with and that is worth at least 1 CP.",
+      "notProficient": "You are not proficient with this weapon.",
+      "underOneCopper": "This weapon is worth less than 1 CP.",
+      "fixC": "How to fix: next time, cast True Strike with a weapon you are proficient with and that is worth at least 1 CP."
     },
     "fix": {
       "theRightAbility": "the right ability",
