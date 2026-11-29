@@ -44,7 +44,7 @@ Open Game Settings, Configure Settings, Roll Lessons.
 | Roll log | World, GM only | On | Saves every roll's breakdown to `Data/roll-lessons-logs/YYYY-MM-DD/`, a new file every 30 seconds while rolls are made, written by the GM's browser. |
 | Hide damage that can only be 0 | World | On | Hides damage rolls with no dice and no bonus (for example True Strike's extra Radiant damage below level 5) from chat cards and breakdowns. The roll is kept in the data. |
 | Error and Unclear buttons | World | On | Shows the report buttons under every breakdown. |
-| True Strike reminder | World | On | On weapon attacks: a creature that knows True Strike but did not cast it is told what it would have added, when it would help. A weapon carrying True Strike that rolls its normal Attack is flagged. Advanced detail shows the title, any "would have hit" line and How to fix. |
+| True Strike reminder | World | On | On weapon attacks: a creature that knows True Strike but did not cast it is told what it would have added, when it would help. A weapon carrying True Strike that rolls its normal Attack is flagged. True Strike needs a weapon you are proficient with that is worth at least 1 CP: no reminder for other weapons, and True Strike cast on one is flagged. A simple or martial weapon with no price set counts. Thirsting Blade and Devouring Blade add the Extra Attack line on the pact weapon only. Advanced detail shows the title, any "would have hit" line and How to fix. |
 
 ## Reading a panel
 

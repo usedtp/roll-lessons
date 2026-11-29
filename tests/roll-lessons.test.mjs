@@ -13,7 +13,7 @@ globalThis.foundry = { utils: {
 globalThis.Hooks = { callAll: (n, s) => hooks.push([n, s]), on() {}, once() {} };
 const notices = [];
 globalThis.ui = { notifications: { warn() {}, info: m => notices.push(m) } };
-globalThis.CONFIG = { DND5E: { abilities: { int: { label: "Intelligence" }, wis: { label: "Wisdom" }, cha: { label: "Charisma" }, dex: { label: "Dexterity" }, str: { label: "Strength" } }, skills: { arc: { label: "Arcana" } } } };
+globalThis.CONFIG = { DND5E: { currencies: { pp: { conversion: 0.1 }, gp: { conversion: 1 }, ep: { conversion: 2 }, sp: { conversion: 10 }, cp: { conversion: 100 } }, abilities: { int: { label: "Intelligence" }, wis: { label: "Wisdom" }, cha: { label: "Charisma" }, dex: { label: "Dexterity" }, str: { label: "Strength" } }, skills: { arc: { label: "Arcana" } } } };
 const store = new Map();
 globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
 const uuids = new Map();
@@ -251,15 +251,15 @@ eq(svp.i.find(i => /^prof\.none/.test(i[0])), ["prof.none.save", 0, "not profici
 
   const spell = { documentName: "Item", type: "spell", name: "True Strike", uuid: "Actor.tc.Item.ts", system: { identifier: "true-strike", availableAbilities: new Set(["cha"]) } };
   const enchantAct = { documentName: "Activity", uuid: "Actor.tc.Item.ts.Activity.en", item: spell };
-  uuids.set(enchantAct.uuid, enchantAct);
+  uuids.set(spell.uuid, spell);
   // The ranged enchantment is named "Ranged Weapon" and changes no ability: only its origin identifies it.
   const ranged = { name: "Ranged Weapon", type: "enchantment", disabled: false, active: true, system: { origin: { activity: enchantAct.uuid } }, changes: [], duration: {} };
   const extraAttack = { type: "feat", name: "Extra Attack", system: { identifier: "extra-attack" } };
 
-  const build = ({ level = 5, cha = 3, dex = 2, items = [spell], effects = [], ability = "dex", activity = {}, type = "weapon" } = {}) => {
+  const build = ({ level = 5, cha = 3, dex = 2, items = [spell], effects = [], ability = "dex", activity = {}, type = "weapon", prof = 1, price = [50, "gp"], weaponType = "simpleR", spellMod = "cha" } = {}) => {
     const actor = { documentName: "Actor", name: "Test Caster", uuid: "Actor.tc", items, appliedEffects: [], effects: [],
-      system: { abilities: { dex: { mod: dex }, cha: { mod: cha } }, attributes: { prof: 3, spellcasting: "cha" }, details: { level } } };
-    const weapon = { name: "Light Crossbow", type, effects, system: { type: { value: "simpleR" }, properties: new Set(), prof: { multiplier: 1 } } };
+      system: { abilities: { dex: { mod: dex }, cha: { mod: cha }, wis: { mod: 5 } }, attributes: { prof: 3, spellcasting: spellMod }, details: { level } } };
+    const weapon = { name: "Light Crossbow", type, effects, system: { type: { value: weaponType }, properties: new Set(), prof: { multiplier: 1 }, proficiencyMultiplier: prof, price: { value: price[0], denomination: price[1] } } };
     const subject = { item: weapon, actor, attack: { ability: "", type: { classification: "weapon" }, ...activity } };
     const mod = actor.system.abilities[ability].mod;
     return buildLessons({ subject }, { parts: ["@mod", "@prof"], data: { mod, prof: 3 }, options: { ability } }, "attack");
@@ -301,8 +301,53 @@ eq(svp.i.find(i => /^prof\.none/.test(i[0])), ["prof.none.save", 0, "not profici
   eq(build({ effects: [{ ...ranged, active: false }] }).ts?.k, "A", "ended enchantment is ignored");
   eq(build({ effects: [{ ...ranged, system: { origin: { activity: "Actor.x.Item.y" } } }] }).ts?.k, "A", "another enchantment is ignored");
 
+  // 1.11.0: the weapon must be proficient and worth 1 CP or more
+  const kind = o => build(o).ts?.k ?? null;
+  eq(kind({ prof: 0 }), null, "not proficient: no Case A");
+  eq(kind({ price: [5, "cp"] }), "A", "5 cp passes");
+  eq(kind({ price: [1, "sp"] }), "A", "1 sp passes");
+  eq(kind({ price: [1, "cp"] }), "A", "exactly 1 cp passes");
+  eq(kind({ price: [0, "gp"], weaponType: "martialM" }), "A", "longsword with no price set passes");
+  eq(kind({ price: [0.5, "cp"] }), null, "0.5 cp fails");
+  eq(kind({ price: [0, "gp"], weaponType: "improv" }), null, "improvised at 0 fails");
+  eq(kind({ price: [5, "gp"], weaponType: "natural" }), null, "natural weapon fails");
+  eq(kind({ price: [0.5, "zz"] }), "A", "unknown currency passes");
+
+  // Case C
+  const textC = "True Strike needs a weapon you are proficient with and that is worth at least 1 CP.";
+  const fixC = "How to fix: next time, cast True Strike with a weapon you are proficient with and that is worth at least 1 CP.";
+  const np = "You are not proficient with this weapon.", cheap = "This weapon is worth less than 1 CP.";
+  const c = o => trueStrikeLesson(build({ effects: [ranged], ...o }), roll(13), [{ ac: 14 }]);
+  eq(c({ prof: 0 }), { title: "True Strike cannot use this weapon.", text: `${textC} ${np}`, hit: [], extra: null, fix: fixC }, "Case C: not proficient");
+  eq(c({ price: [0.5, "cp"] }).text, `${textC} ${cheap}`, "Case C: price");
+  eq(c({ prof: 0, price: [0.5, "cp"] }).text, `${textC} ${np} ${cheap}`, "Case C: both");
+  eq(kind({ effects: [ranged], prof: 0, activity: { ability: "spellcasting" }, ability: "cha" }), "C", "Case C on the Spellcasting Attack");
+  eq(kind({ effects: [ranged], prof: 0, cha: 2 }), "C", "Case C with equal modifiers, replaces Case B");
+
+  // Thirsting Blade and the pact weapon
+  const feat = id => ({ type: "feat", system: { identifier: id } });
+  const pactItem = { documentName: "Item", uuid: "Actor.tc.Item.pb", system: { identifier: "pact-of-the-blade" } };
+  uuids.set(pactItem.uuid, pactItem);
+  const pact = { name: "Pact Weapon", type: "enchantment", disabled: false, active: true, system: { origin: { activity: `${pactItem.uuid}.Activity.forge` } }, duration: {} };
+  const extraLine = "Your Attack action gives you more than one attack. True Strike gives one.";
+  const items = [spell, feat("thirsting-blade")];
+  eq(trueStrikeLesson(build({ items, effects: [pact] }), roll(13)).extra, extraLine, "Thirsting Blade on the pact weapon");
+  eq(trueStrikeLesson(build({ items }), roll(13)).extra, null, "Thirsting Blade on another weapon");
+  eq(trueStrikeLesson(build({ items, effects: [{ ...pact, disabled: true }] }), roll(13)).extra, null, "bond turned off");
+  eq(build({ items: [spell, feat("devouring-blade")], effects: [pact] }).ts.x, true, "Devouring Blade on the pact weapon");
+  eq(build({ items: [spell, extraAttack] }).ts.x, true, "real Extra Attack on any weapon");
+
+  // Pact weapon baseline: spellcasting modifier, so Radiant only and no "would have hit"
+  const same = trueStrikeLesson(build({ effects: [pact] }), roll(13), [{ ac: 14 }]);
+  eq(same.text, "You know True Strike. Cast it instead of attacking, and this attack deals 1d6 extra Radiant damage. True Strike takes your action and makes one attack.", "pact weapon: Radiant only");
+  eq(same.hit, [], "pact weapon: no would have hit");
+  eq(build({ effects: [pact], level: 4 }).ts, undefined, "pact weapon, nothing to gain: no row");
+  const chaSpell = { ...spell, system: { identifier: "true-strike", availableAbilities: { first: () => "cha" } } };
+  eq(build({ effects: [pact], spellMod: "dex", items: [chaSpell] }).ts?.s, true, "True Strike beats the pact weapon's own ability");
+
   // Setting
   cfg.trueStrikeNote = false;
+  eq(trueStrikeLesson(build({ effects: [ranged], prof: 0 }), roll(13)), null, "setting off: no Case C");
   eq(trueStrikeLesson(build(), roll(13), [{ ac: 14 }]), null, "setting off: no Case A");
   eq(trueStrikeLesson(lb, roll(13)), null, "setting off: no Case B");
   cfg.trueStrikeNote = true;
