@@ -3,6 +3,13 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.10.0
+
+- New: True Strike reminder on weapon attacks. A creature that knows True Strike and attacks without casting it is told what the cantrip would have added, when it would help. A weapon that carries True Strike but rolls its normal Attack is flagged. A missed attack says when True Strike would have hit.
+- New setting "True Strike reminder" (world, on by default).
+- The live self-test checks the reminder with a level 5 test caster and a Light Crossbow.
+- Verified on Foundry 14.371.
+
 ## 1.9.0
 
 - The live self-test now also checks: tool check, an effect that gives Advantage is named, a save with a target number, concentration, initiative, the natural 1 note on attacks, Magic Missile's one-dart note, healing labels, Advanced detail hides rule text, one Roll Lessons listener per roll hook, and no page-wide `:has()` style rule. It uses a test caster as well as the test goblin.

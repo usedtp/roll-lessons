@@ -40,6 +40,7 @@ globalThis.Roll = class {
 };
 
 const { RuleBook } = await import("../scripts/rules.mjs");
+const { trueStrikeLesson } = await import("../scripts/truestrike.mjs");
 const { repairParts, buildLessons } = await import("../scripts/breakdown.mjs");
 const { isEmptyRoll, flatTotal, diceSigns } = await import("../scripts/render.mjs");
 const { signedDiceTotal, batchPath } = await import("../scripts/log.mjs");
@@ -219,11 +220,11 @@ ok(buildLessons({ subject: { item: bow, actor: cyr } }, { parts: ["@mod", "@prof
 
 // 1.5.1: an effect that is turned off is named as not applied (Rage that ran out)
 const rageOff = { name: "Rage", disabled: true, active: false, isSuppressed: false, duration: {}, statuses: new Set(), flags: {}, changes: [{ key: "system.bonuses.mwak.damage", value: "+@scale.barbarian.rage-damage" }] };
-const ted = { documentName: "Actor", name: "Ted", uuid: "Actor.ted", items: [], appliedEffects: [], effects: [rageOff], allApplicableEffects: function* () { yield rageOff; },
+const barb = { documentName: "Actor", name: "Test Barbarian", uuid: "Actor.barb", items: [], appliedEffects: [], effects: [rageOff], allApplicableEffects: function* () { yield rageOff; },
   system: { abilities: { str: { mod: 4 } }, attributes: { prof: 2 } } };
 const hal = { name: "Halberd", type: "weapon", effects: [], system: { type: { value: "martialM" }, properties: new Set(), damage: {} } };
-const tdmg = buildLessons({ subject: { item: hal, actor: ted, getActionType: () => "mwak" } }, { parts: ["1d10", "@mod"], data: { mod: 4, scale: { barbarian: { "rage-damage": 2 } } }, options: { ability: "str" } }, "damage");
-eq(tdmg.off, [{ n: "Rage", why: "off", b: 2 }], "Rage turned off is listed as not applied");
+const bdmg = buildLessons({ subject: { item: hal, actor: barb, getActionType: () => "mwak" } }, { parts: ["1d10", "@mod"], data: { mod: 4, scale: { barbarian: { "rage-damage": 2 } } }, options: { ability: "str" } }, "damage");
+eq(bdmg.off, [{ n: "Rage", why: "off", b: 2 }], "Rage turned off is listed as not applied");
 
 // 1.5.1: no-proficiency row names only the save rolled
 const svp = buildLessons({ subject: mara, ability: "int" }, { parts: ["@mod"], data: { mod: 3 }, options: {} }, "save");
@@ -238,6 +239,74 @@ eq(svp.i.find(i => /^prof\.none/.test(i[0])), ["prof.none.save", 0, "not profici
   const ini = buildLessons({ subject: quick, hookNames: ["initiative"] }, { parts: ["@mod", "0.14"], data: { mod: 2 }, options: {} }, "initiative");
   game.settings.get = getSetting;
   eq(ini.i.some(i => i[0] === "tiebreaker" && i[1] === 0.14), true, "initiative tiebreaker named");
+}
+
+
+// 1.10.0: True Strike reminder
+{
+  const { cfg } = await import("../scripts/settings.mjs");
+  const strings = JSON.parse(fs.readFileSync(new URL("../lang/en.json", import.meta.url))).ROLLLESSONS;
+  const format = game.i18n.format;
+  game.i18n.format = (k, d = {}) => k.split(".").slice(1).reduce((o, p) => o?.[p], strings).replace(/\{(\w+)\}/g, (_, n) => d[n]);
+
+  const spell = { documentName: "Item", type: "spell", name: "True Strike", uuid: "Actor.tc.Item.ts", system: { identifier: "true-strike", availableAbilities: new Set(["cha"]) } };
+  const enchantAct = { documentName: "Activity", uuid: "Actor.tc.Item.ts.Activity.en", item: spell };
+  uuids.set(enchantAct.uuid, enchantAct);
+  // The ranged enchantment is named "Ranged Weapon" and changes no ability: only its origin identifies it.
+  const ranged = { name: "Ranged Weapon", type: "enchantment", disabled: false, active: true, system: { origin: { activity: enchantAct.uuid } }, changes: [], duration: {} };
+  const extraAttack = { type: "feat", name: "Extra Attack", system: { identifier: "extra-attack" } };
+
+  const build = ({ level = 5, cha = 3, dex = 2, items = [spell], effects = [], ability = "dex", activity = {}, type = "weapon" } = {}) => {
+    const actor = { documentName: "Actor", name: "Test Caster", uuid: "Actor.tc", items, appliedEffects: [], effects: [],
+      system: { abilities: { dex: { mod: dex }, cha: { mod: cha } }, attributes: { prof: 3, spellcasting: "cha" }, details: { level } } };
+    const weapon = { name: "Light Crossbow", type, effects, system: { type: { value: "simpleR" }, properties: new Set(), prof: { multiplier: 1 } } };
+    const subject = { item: weapon, actor, attack: { ability: "", type: { classification: "weapon" }, ...activity } };
+    const mod = actor.system.abilities[ability].mod;
+    return buildLessons({ subject }, { parts: ["@mod", "@prof"], data: { mod, prof: 3 }, options: { ability } }, "attack");
+  };
+  const roll = (total, natural = 8) => ({ total, dice: [{ total: natural }] });
+  const fixA = "How to fix: next time, cast True Strike, pick this weapon, then roll the weapon's Spellcasting Attack.";
+
+  // Case A
+  const a = trueStrikeLesson(build(), roll(13), []);
+  eq(a, { title: "True Strike.", text: "You know True Strike. Cast it instead of attacking, and this attack uses Charisma (+3) instead of Dexterity (+2) and deals 1d6 extra Radiant damage. True Strike takes your action and makes one attack.", hit: [], extra: null, fix: fixA }, "Case A text");
+  eq(trueStrikeLesson(build({ level: 4 }), roll(13)).text, "You know True Strike. Cast it instead of attacking, and this attack uses Charisma (+3) instead of Dexterity (+2). True Strike takes your action and makes one attack.", "no Radiant dice below level 5");
+  eq(trueStrikeLesson(build({ level: 11, cha: 2 }), roll(13)).text, "You know True Strike. Cast it instead of attacking, and this attack deals 2d6 extra Radiant damage. True Strike takes your action and makes one attack.", "only the dice help");
+
+  // Only when it helps
+  eq(build({ level: 4, cha: 2 }).ts, undefined, "same modifier and no dice: no row");
+  eq(build({ level: 4, cha: 1 }).ts, undefined, "lower modifier and no dice: no row");
+  eq(build({ items: [] }).ts, undefined, "does not know True Strike");
+  eq(build({ activity: { ability: "spellcasting" } }).ts, undefined, "Spellcasting Attack: no row");
+  eq(build({ ability: "cha" }).ts, undefined, "already uses the spellcasting ability");
+  eq(build({ type: "feat" }).ts, undefined, "not a weapon item");
+  eq(build({ activity: { type: { classification: "unarmed" } } }).ts, undefined, "not a weapon attack");
+
+  // Extra Attack
+  eq(trueStrikeLesson(build({ items: [spell, extraAttack] }), roll(13)).extra, "Your Attack action gives you more than one attack. True Strike gives one.", "Extra Attack line");
+  for (const id of ["two-extra-attacks", "three-extra-attacks"]) eq(build({ items: [spell, { type: "feat", system: { identifier: id } }] }).ts.x, true, id);
+
+  // Would have hit
+  eq(trueStrikeLesson(build(), roll(13), [{ ac: 14 }]).hit, ["With True Strike this roll would have been 14, a hit against AC 14."], "would have hit");
+  eq(trueStrikeLesson(build(), roll(13), [{ ac: 15 }]).hit, [], "still a miss");
+  eq(trueStrikeLesson(build(), roll(13), [{ ac: 13 }]).hit, [], "already a hit");
+  eq(trueStrikeLesson(build(), roll(6, 1), [{ ac: 7 }]).hit, [], "natural 1");
+  eq(trueStrikeLesson(build(), roll(13), [{ ac: undefined }]).hit, [], "unknown AC");
+
+  // Case B
+  const lb = build({ effects: [ranged] });
+  eq(trueStrikeLesson(lb, roll(13), [{ ac: 14 }]), { title: "True Strike not used.", text: "True Strike is on this weapon, but this roll used its normal Attack, so it used Dexterity (+2), not Charisma (+3).", hit: [], extra: null, fix: "How to fix: roll the weapon's Spellcasting Attack instead. True Strike ends at the start of your next turn." }, "Case B text");
+  eq(build({ effects: [ranged], cha: 2 }).ts, undefined, "Case B with equal modifiers: no row");
+  eq(build({ effects: [ranged], items: [] }).ts?.k, "B", "Case B comes from the weapon");
+  eq(build({ effects: [{ ...ranged, active: false }] }).ts?.k, "A", "ended enchantment is ignored");
+  eq(build({ effects: [{ ...ranged, system: { origin: { activity: "Actor.x.Item.y" } } }] }).ts?.k, "A", "another enchantment is ignored");
+
+  // Setting
+  cfg.trueStrikeNote = false;
+  eq(trueStrikeLesson(build(), roll(13), [{ ac: 14 }]), null, "setting off: no Case A");
+  eq(trueStrikeLesson(lb, roll(13)), null, "setting off: no Case B");
+  cfg.trueStrikeNote = true;
+  game.i18n.format = format;
 }
 
 

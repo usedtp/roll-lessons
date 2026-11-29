@@ -4,6 +4,7 @@ import { isD20Kind } from "./breakdown.mjs";
 import { log } from "./diag.mjs";
 import { exLabel, appliedEarly } from "./effects.mjs";
 import { reportBar } from "./report.mjs";
+import { trueStrikeLesson } from "./truestrike.mjs";
 
 const t = key => game.i18n.localize(`ROLLLESSONS.${key}`);
 const signed = n => (n >= 0 ? `+${n}` : `${n}`);
@@ -239,6 +240,27 @@ function targetActor(t) {
   return docFrom(t?.actor) ?? docFrom(t?.token)?.actor ?? null;
 }
 
+/** Armor Class of a target: the one stored on the card, else the creature's own. */
+function targetAC(tg) {
+  const ac = tg.ac;
+  return typeof ac !== "number" || ac >= 99 ? targetActor(tg)?.system?.attributes?.ac?.value : ac;
+}
+
+/** True Strike reminder row. Its value is not a number, so it never changes what the rows add up to. */
+function trueStrikeRow(message, roll, body, L) {
+  const targets = (message?.system?.targets ?? []).map(tg => ({ ac: targetAC(tg) }));
+  const lesson = trueStrikeLesson(L, roll, targets);
+  if (!lesson) return;
+  const beginner = cfg.detail === "beginner";
+  const lines = [];
+  if (beginner && lesson.extra) lines.push({ text: lesson.extra });
+  for (const text of lesson.hit) lines.push({ warn: true, text });
+  lines.push({ fix: true, text: lesson.fix });
+  const node = row("!", lesson.title, beginner ? lesson.text : "", false, lines);
+  node.classList.add("rl-truestrike");
+  body.append(node);
+}
+
 /** Attack against each target's Armor Class. */
 function attackNotes(message, roll, body) {
   const targets = message?.system?.targets ?? [];
@@ -249,8 +271,7 @@ function attackNotes(message, roll, body) {
   const die = roll.dice?.[0];
   const natural = die?.total;
   const lines = targets.map(tg => {
-    let ac = tg.ac;
-    if (typeof ac !== "number" || ac >= 99) ac = targetActor(tg)?.system?.attributes?.ac?.value;
+    const ac = targetAC(tg);
     if (natural === 20 || roll.isCritical) return game.i18n.format("ROLLLESSONS.panel.attackCrit", { name: tg.name });
     if (natural === 1 || roll.isFumble) return game.i18n.format("ROLLLESSONS.panel.attackFumble", { name: tg.name });
     if (typeof ac !== "number") return `${tg.name}: ${roll.total}`;
@@ -475,7 +496,10 @@ function buildBody(roll, L, message) {
 
   let outcomeShown = false;
   if (["save", "concentration", "death", "check", "skill", "tool"].includes(L.k)) outcomeShown = saveNotes(message, roll, body, L);
-  if (L.k === "attack") outcomeShown = attackNotes(message, roll, body);
+  if (L.k === "attack") {
+    outcomeShown = attackNotes(message, roll, body);
+    try { trueStrikeRow(message, roll, body, L); } catch (err) { log().error("true strike row failed", err, { messageId: message?.id }); }
+  }
   if (L.k === "damage") defenseNotes(message, roll, body);
   if (!outcomeShown && typeof opts.target === "number" && L.k !== "attack") {
     const d = RuleBook.describe("target", { ...ctx, target: opts.target });
