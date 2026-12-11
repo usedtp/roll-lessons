@@ -49,3 +49,11 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 - The adapter reaches the logger through `globalThis.UsedtpLogger.forModule`, not `game.modules.get(...).api.register`. tests/helpers/env.mjs adds `UsedtpLogger.forModule` over the kit's logger, plus `unclear()` and `trace()`, which the kit lacks. (2026-12-11)
 - `log().report()` returns logged, sent, queued, rejected, or not-saved (no logger); anything else (undefined, "limited") is a failed send. Only the first three may be told as kept. (2026-12-11, usedtp-logger MIGRATION.md section 3)
 - Bugs found: every report outcome other than logged/sent/queued, and the old fallback's fake "queued", told the player the report was saved in the browser (scripts/report.mjs, scripts/diag.mjs); USER-GUIDE and README said usedtp Logger 1.0.0 was enough while module.json said 1.1.2. A test used a named character; tests now use "Test Hero". (2026-12-11)
+
+## Dry run (1.15.0)
+- usedtp Logger's dry run imports `<commit>/scripts/selftest.mjs` straight from the commit, next to the installed copy, and calls its `dryRunSetup()`. Two copies then share Foundry's hooks and settings. Pattern taken from light-cantrip (scripts/copy.mjs): every listener goes through `onHook`, which runs only while that copy acts; the branch calls `startDryRun()` before adding its hooks. (2026-12-11, node_modules/usedtp-logger/README.md, usedtp/light-cantrip scripts/copy.mjs)
+- The branch registers only settings the installed copy lacks (`registerSettings(..., { onlyMissing: true })`, using `game.settings.settings`), because registering a key again replaces the installed copy's onChange. (2026-12-11, read code; not checked live)
+- Read files that ship with the module relative to `import.meta.url`, not `modules/roll-lessons/...`, so a branch copy reads its own files. (2026-12-11, rules.mjs)
+- The hook self-test counts listeners from `ownListeners` (copy.mjs), not by function name, so it passes with two copies loaded. (2026-12-11)
+- Node test of two copies: import copy.mjs with two different query strings to get two module instances (copy.mjs imports nothing). (2026-12-11, tests/dryrun.test.mjs)
+- Bugs found: none in behaviour. The first dry run is only safe in a world already on 1.15.0; older copies do not stand aside. (2026-12-11)

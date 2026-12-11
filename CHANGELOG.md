@@ -3,6 +3,13 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.15.0
+
+- A branch can be tested in a live world before release with usedtp Logger's dry run (`UsedtpLogger.selfTest.dryRun`). While it runs, only the branch copy adds panels and writes the roll log; the installed copy steps aside and takes over again afterwards. Needs Roll Lessons 1.15.0 or newer installed (review RL-5).
+- The self-test is split into parts that can run alone: rules, checks, saves, attacks, spells, true-strike, hooks (review RL-5).
+- Rule text is read from the copy's own folder, so a dry run uses the branch's rules.json.
+- Internal: hooks moved from main.mjs to wire.mjs and rollhooks.mjs; no change to what players see.
+
 ## 1.14.0
 
 - Requires usedtp Logger 1.9.0 or newer. scripts/diag.mjs is now the shared usedtp Logger adapter, unchanged apart from the module name (review RL-13).

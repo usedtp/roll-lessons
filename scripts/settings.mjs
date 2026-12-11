@@ -12,8 +12,13 @@ export const cfg = {
   trueStrikeNote: true
 };
 
-export function registerSettings(onRulesChange) {
+/**
+ * Register every setting. A dry run's branch copy passes onlyMissing, so the installed copy keeps its settings
+ * (and their onChange) and only settings new in the branch are added.
+ */
+export function registerSettings(onRulesChange, { onlyMissing = false } = {}) {
   const reg = (key, data) => {
+    if (onlyMissing && game.settings.settings?.has(`${MODULE_ID}.${key}`)) return;
     game.settings.register(MODULE_ID, key, {
       name: `ROLLLESSONS.settings.${key}.name`,
       hint: `ROLLLESSONS.settings.${key}.hint`,
