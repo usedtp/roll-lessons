@@ -73,5 +73,26 @@ test("panel text is unchanged", () => {
   const file = new URL("./fixtures/panel-golden.txt", import.meta.url);
   const now = render();
   if (process.env.GOLDEN_WRITE) fs.writeFileSync(file, now);
-  assert.equal(now, fs.readFileSync(file, "utf8"));
+  const want = fs.readFileSync(file, "utf8");
+  if (now === want) return;
+  assert.fail(firstDiff(want, now));
+});
+
+/** The first lines that differ, with the case heading above them, so a mismatch prints a few lines, not the file. */
+export function firstDiff(want, got, max = 5) {
+  const a = want.split("\n"), b = got.split("\n");
+  const i = a.findIndex((line, n) => line !== b[n]);
+  const at = i < 0 ? a.length : i;
+  const head = [...a.slice(0, at + 1)].reverse().find(l => l.startsWith("## ")) ?? "(top)";
+  const show = (xs, sign) => xs.slice(at, at + max).map(l => `${sign} ${l}`).join("\n");
+  return `Panel text changed at line ${at + 1}, in ${head}\n${show(a, "-")}\n${show(b, "+")}\n` +
+    "Intended wording change? GOLDEN_WRITE=1 npm test, then read the diff.";
+}
+
+test("a golden mismatch names the case and shows only the first differing lines", () => {
+  const want = "## a\nx\ny\n## b\none\ntwo\nthree";
+  const msg = firstDiff(want, want.replace("one", "ONE"), 2);
+  assert.match(msg, /line 5, in ## b/);
+  assert.match(msg, /- one\n- two\n\+ ONE\n\+ two/);
+  assert.doesNotMatch(msg, /[-+] x|three/);
 });

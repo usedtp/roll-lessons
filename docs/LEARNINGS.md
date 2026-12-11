@@ -12,6 +12,9 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 - render.mjs called `canSeeChallenge` without importing it, so the panel threw for a non-attack roll with a target number and no save note. The golden test never reached that branch. usedtp-logger's no-undef lint (bd31fd3) found it; tests/render.test.mjs covers it. (2026-12-11, render.test.mjs failed until fixed)
 - RuleBook.load() waits 1.5 s before its one retry. Loading tests live in tests/rules-load.test.mjs and step past the wait with `env.fakeTimers(t)`; `npm test` went from 3.4 s to 0.5 s. Enable fake timers once per test (a second enable throws "MockTimers is already enabled"). (2026-12-11, rules-load.test.mjs failed until fixed)
 - Coverage floor is on: coverage-baseline.json, checked by `npm run check` and CI. After adding tests, raise it with `node node_modules/usedtp-logger/ci/coverage.mjs --write`; never lower a figure to get green. (2026-12-11)
+- Kit v2 has no foundry.applications.api.DialogV2: the helper stubs prompt() (KIT-GAP); a test sets env.dialogAnswer to read the dialog and call its ok callback. tests/helpers/dom.mjs El now keeps listeners and has click(). report.test.mjs covers the Error/Unclear dialog. (2026-12-11, report.mjs 37% to 100%)
+- rollhooks.test.mjs drives the real hooks with Hooks.callAll. A rebuilt config keeps its sources only because rollhooks restores them; without the restore the stamp reads notFromRules (checked with a probe). Skill keys come out as prof.proficient, not prof (failed until fixed). (2026-12-11)
+- panel-golden.test.mjs prints only the case heading and the first 5 differing lines on a mismatch (firstDiff), not the whole file. Checked by editing the fixture: 13 lines of output. (2026-12-11)
 - The shared CI checks only scripts/ and tests/; qa/ is not syntax-checked or linted. (2026-12-11, read check.yml at 69d9ec2)
 
 ## GM-side trust (1.11.1)

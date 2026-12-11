@@ -1,5 +1,5 @@
 {
-  "scripts/breakdown.mjs": 61,
+  "scripts/breakdown.mjs": 71,
   "scripts/copy.mjs": 100,
   "scripts/diag.mjs": 72,
   "scripts/effects.mjs": 86,
@@ -13,9 +13,9 @@
   "scripts/panel/save.mjs": 96,
   "scripts/phb.mjs": 74,
   "scripts/render.mjs": 69,
-  "scripts/report.mjs": 37,
+  "scripts/report.mjs": 100,
   "scripts/review.mjs": 100,
-  "scripts/rollhooks.mjs": 17,
+  "scripts/rollhooks.mjs": 97,
   "scripts/rules.mjs": 95,
   "scripts/selftest.mjs": 6,
   "scripts/settings.mjs": 100,

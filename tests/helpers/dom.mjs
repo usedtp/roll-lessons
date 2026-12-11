@@ -16,7 +16,9 @@ class El {
   prepend(...nodes) { this.children.unshift(...nodes); }
   remove() { const p = this.parentElement; if (p) p.children = p.children.filter(c => c !== this); }
   setAttribute(k, v) { this[k] = v; }
-  addEventListener() {}
+  addEventListener(type, fn) { (this.listeners ??= {})[type] = [...(this.listeners?.[type] ?? []), fn]; }
+  /** Fire the element's click listeners, as a reader's click would. */
+  click() { const ev = { preventDefault() {}, stopPropagation() {} }; for (const fn of this.listeners?.click ?? []) fn(ev); }
   /** Class selectors only: ".a" or ".a.b". */
   querySelectorAll(sel) {
     const want = sel.split(",").map(s => s.trim().replace(/^:scope\s*>\s*/, "").split(".").filter(Boolean));
