@@ -51,10 +51,9 @@ const { appliedEarly, normalizeKey, explainReason } = await import("../scripts/e
 const report = await import("../scripts/report.mjs");
 const { review } = await import("../scripts/review.mjs");
 
-let pass = 0;
-const failures = [];
-const ok = (c, m) => c ? pass++ : failures.push(m);
-const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), `${m}: ${JSON.stringify(a)} !== ${JSON.stringify(b)}`);
+// Each check is its own node:test test. The value is read now, because later checks change the shared state.
+const ok = (c, m) => { const pass = !!c; test(m, () => assert.ok(pass, m)); };
+const eq = (a, b, m) => { const got = JSON.stringify(a), want = JSON.stringify(b); test(m, () => assert.equal(got, want, m)); };
 
 // Rule book loading
 fetchPlan = ["ok"];
@@ -193,14 +192,14 @@ ok(sent[0]?.cat === "unclear" && sent[0].comment.length === 500 && sent[0].conte
 await report.sendReport("bogus", ctx, {});
 ok(sent[1]?.cat === "error", "unknown category sent as error");
 
-// Review (roll log flags; reports in logs written before 1.6.0)
+// Review (roll log flags; old report entries are skipped)
 const oldRep = { type: "report", id: "r1", category: "unclear", kind: "save", rows: [], lessons: sv };
 const rv = review([
   { message: "a", kind: "skill", items: [{ key: "notFromRules", value: 2, how: "x" }], unaccounted: 2 },
   { message: "b", kind: "save", items: [{ key: "rulePenalty", value: "-1d4", how: "l", ex: [{ n: "Hex" }] }], unaccounted: 0 },
   oldRep, { ...oldRep }
 ]);
-ok(rv.counts.rolls === 2 && rv.counts.flagged === 2 && rv.counts.reports === 1 && rv.counts.unclear === 1, `review counts ${JSON.stringify(rv.counts)}`);
+eq(rv.counts, { rolls: 2, flagged: 2 }, "review counts rolls only");
 ok(rv.flags[1].why.includes("no sentence: Hex"), "effect without sentence flagged");
 
 // 1.5.1: True Strike swaps the attack ability; a missing ability modifier is flagged
@@ -357,7 +356,3 @@ eq(svp.i.find(i => /^prof\.none/.test(i[0])), ["prof.none.save", 0, "not profici
   game.i18n.format = format;
 }
 
-
-test(`roll-lessons logic checks (${pass + failures.length})`, () => {
-  assert.deepEqual(failures, []);
-});

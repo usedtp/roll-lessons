@@ -57,3 +57,9 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 - The hook self-test counts listeners from `ownListeners` (copy.mjs), not by function name, so it passes with two copies loaded. (2026-12-11)
 - Node test of two copies: import copy.mjs with two different query strings to get two module instances (copy.mjs imports nothing). (2026-12-11, tests/dryrun.test.mjs)
 - Bugs found: none in behaviour. The first dry run is only safe in a world already on 1.15.0; older copies do not stand aside. (2026-12-11)
+
+## Lows (1.15.1)
+- review() returns `{ counts: { rolls, flagged }, flagCauses, flags }`. Entries with a `type` (pre-1.6.0 reports and panel issues) or `qa` are skipped. Reports live in usedtp Logger only. (2026-12-11, scripts/review.mjs)
+- tests/roll-lessons.test.mjs: `ok`/`eq` read the value at once and register one node:test test per check, because later checks change shared state; reading inside the test callback would see the final state. (2026-12-11)
+- Not changed: CHANGELOG has no 1.2.1 entry and no dates; they were not invented from memory. (2026-12-11)
+- Bugs found: none in behaviour. qa/roll-lessons-review.js filtered by date after reading every log; it now passes `since` to readAllLogs. (2026-12-11)

@@ -1,22 +1,11 @@
 /*
- * Review of roll log entries: player reports grouped by category and cause, plus rolls the module itself
- * flags (rows matched by rule value, combination or sheet search, unmatched rows, totals that don't add up,
- * panel issues, effects with no rule sentence, timing warnings). Pure function: runs in Foundry and Node.
+ * Review of roll log entries: rolls the module itself flags (rows matched by rule value, combination or sheet
+ * search, unmatched rows, totals that don't add up, effects with no rule sentence, timing warnings).
+ * Error and Unclear reports live in usedtp Logger (from 1.6.0); report and panel-issue entries that older versions
+ * wrote into the roll log are skipped. Pure function: runs in Foundry and Node.
  */
 
 const FLAG_HOW = { v: "matched by rule value", c: "matched by combination", s: "found by sheet search", x: "unmatched" };
-
-function causeOf(report) {
-  const L = report.lessons;
-  const marked = (report.rows ?? []).join(" | ");
-  const how = (L?.i ?? []).find(it => ["v", "c", "s", "x"].includes(it[3]));
-  if (how) return `${report.kind ?? L?.k}: ${FLAG_HOW[how[3]]} (${how[0]})`;
-  const noSentence = (L?.i ?? []).flatMap(it => it[4] ?? []).find(ex => !ex.s);
-  if (noSentence) return `${report.kind ?? L?.k}: effect with no rule sentence (${noSentence.n})`;
-  if (marked) return `${report.kind ?? L?.k}: ${marked.replace(/[+-]?\d+/g, "N").slice(0, 80)}`;
-  return `${report.kind ?? L?.k ?? "?"}: no row marked`;
-}
-
 export function rollFlags(e) {
   const why = [];
   for (const it of e.items ?? []) {
@@ -32,32 +21,17 @@ export function rollFlags(e) {
 }
 
 /**
- * @param {object[]} entries  log entries (any mix of rolls, reports and panel issues). Entries marked qa (test bench rolls) are skipped.
+ * @param {object[]} entries  roll log entries. Entries with a type (old reports, panel issues) and entries marked qa
+ *   (test bench rolls) are skipped.
  */
 export function review(entries) {
-  const seen = new Set();
-  const reports = [];
-  const issues = [];
   const flags = [];
   let rolls = 0;
   for (const e of entries ?? []) {
-    if (e?.type === "report") {
-      const id = e.id ?? `${e.t}|${e.user}|${e.message}`;
-      if (seen.has(id)) continue;
-      seen.add(id);
-      reports.push({ ...e, id, cause: causeOf(e) });
-    } else if (e?.type === "panel-issue") issues.push(e);
-    else if (e && !e.type && !e.qa) {
-      rolls++;
-      const why = rollFlags(e);
-      if (why.length) flags.push({ t: e.t, message: e.message, kind: e.kind, formula: e.formula, total: e.total, why });
-    }
-  }
-  const open = reports;
-  const causes = {};
-  for (const r of open) {
-    const k = `${r.category} | ${r.cause}`;
-    causes[k] = (causes[k] ?? 0) + 1;
+    if (!e || e.type || e.qa) continue;
+    rolls++;
+    const why = rollFlags(e);
+    if (why.length) flags.push({ t: e.t, message: e.message, kind: e.kind, formula: e.formula, total: e.total, why });
   }
   const flagCauses = {};
   for (const f of flags) for (const w of f.why) {
@@ -65,11 +39,8 @@ export function review(entries) {
     flagCauses[k] = (flagCauses[k] ?? 0) + 1;
   }
   return {
-    counts: { rolls, reports: reports.length, open: open.length, error: open.filter(r => r.category === "error").length, unclear: open.filter(r => r.category === "unclear").length, flagged: flags.length, panelIssues: issues.length },
-    causes: Object.entries(causes).sort((a, b) => b[1] - a[1]),
+    counts: { rolls, flagged: flags.length },
     flagCauses: Object.entries(flagCauses).sort((a, b) => b[1] - a[1]),
-    reports,
-    flags,
-    issues
+    flags
   };
 }
