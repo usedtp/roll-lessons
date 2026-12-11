@@ -18,7 +18,7 @@ function missingRule(key, extra, message, kind) {
   const loaded = RuleBook.status.state === "ok";
   const reason = !loaded ? game.i18n.format("ROLLLESSONS.panel.rulesNotLoaded", { state: RuleBook.status.state, error: RuleBook.status.error ?? "" })
     : key ? game.i18n.format("ROLLLESSONS.panel.noRuleText", { key }) : t("panel.noKey");
-  log().unclear(`${message?.id}|${key}|${reason}`, "panel issue", { message: message?.id, kind, key, extra, reason, rules: { ...RuleBook.status }, messageId: message?.id });
+  log().unclear(`${key}|${reason}`, "panel issue", { message: message?.id, kind, key, extra, reason, rules: { ...RuleBook.status }, messageId: message?.id });
   return { label: extra ? `${extra}` : t("panel.unknown"), text: reason };
 }
 

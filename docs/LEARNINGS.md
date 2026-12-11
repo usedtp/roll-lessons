@@ -25,3 +25,10 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 - dnd5e counts any `roll.isCritical` as a hit whatever the AC (attack-message-data.mjs `evaluatedTargets`). Whether the 2024 PHB says the same for a 19 from an expanded range was not checked; the panel states dnd5e's behaviour. (2026-12-11)
 - `RuleBook.fill` drops a sentence whose placeholder is empty or null, so pass a phrase, never null, for text that must show. (2026-12-11, read rules.mjs)
 - Bugs found: Magic Missile note stated a roll-once condition not in the spell (data/rules.json); True Strike fixB used the 2014 duration (lang/en.json); Rage fallback +1 (breakdown.mjs); crit label always "natural 20" (render.mjs). (2026-12-11)
+
+## Panels, roll log, QA (1.13.0)
+- qa/ is a developer folder: not in module.zip (release.yml zip line), not checked by shared CI. qa/roll-lessons-review.js imports scripts/review.mjs from the installed module, so review.mjs must stay in scripts/. (2026-12-11)
+- Bench rolls carry flag `roll-lessons.qa`; log.mjs copies it to the entry as `qa: true`; review() skips such entries. The bench collects only messages by the running user that are QA-flagged or spoken by a QA-folder actor. Unverified: that dnd5e merges `message.data.flags` from `rollAttack(..., { data })` into the created message; the QA-folder check covers it if not. (2026-12-11)
+- log.mjs keeps a failure count: retry waits 30 s * 2^failures up to 30 min; one error per run of failures; tests stub setTimeout to read the waits instead of waiting. (2026-12-11, tests/log.test.mjs)
+- A changed client setting default reaches only users who never set it; Foundry keeps a stored value. (2026-12-11)
+- Bugs found: bench deleted every chat message created during its run, players' included (qa/roll-lessons-bench.js hook); USER-GUIDE said the bench's log phase sends and closes a report, the code checks batch files only; render-time unclear key held the message id, so every old message logged again per client per session (render.mjs). (2026-12-11)

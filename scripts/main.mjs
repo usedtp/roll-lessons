@@ -2,7 +2,7 @@ import { MODULE_ID, cfg, registerSettings, refreshSettings } from "./settings.mj
 import { RuleBook } from "./rules.mjs";
 import { buildLessons, addReasons, kindFromHookNames, restoreParts, repairParts } from "./breakdown.mjs";
 import { injectPanels, onRulesLoaded } from "./render.mjs";
-import { logMessage, flushLog, LOG_DIR, isWriter, readAllLogs, listLogFiles } from "./log.mjs";
+import { logMessage, flushLog, flushOnUnload, LOG_DIR, isWriter, readAllLogs, listLogFiles } from "./log.mjs";
 import { markUsed } from "./effects.mjs";
 import { watchOff } from "./offeffects.mjs";
 import { review } from "./review.mjs";
@@ -21,8 +21,9 @@ Hooks.once("init", () => {
   Hooks.on(`${MODULE_ID}.rulesLoaded`, onRulesLoaded);
   game.modules.get(MODULE_ID).api = {
     flushLog, LOG_DIR, listLogFiles, readAllLogs,
-    review: async () => review(await readAllLogs())
+    review: async ({ since } = {}) => review(await readAllLogs({ since }))
   };
+  flushOnUnload();
 });
 
 // Start loading rule text as early as settings allow; panels wait for it (RuleBook.ready).
