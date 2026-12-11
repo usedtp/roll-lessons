@@ -1,5 +1,7 @@
 // Node tests for Roll Lessons logic that does not need a browser. Run: npm test
 import fs from "node:fs";
+import { test } from "node:test";
+import assert from "node:assert/strict";
 
 let fetchPlan = [];
 const fetched = [];
@@ -49,8 +51,9 @@ const { appliedEarly, normalizeKey, explainReason } = await import("../scripts/e
 const report = await import("../scripts/report.mjs");
 const { review } = await import("../scripts/review.mjs");
 
-let pass = 0, fail = 0;
-const ok = (c, m) => c ? pass++ : (fail++, process.stdout.write(`FAIL: ${m}\n`));
+let pass = 0;
+const failures = [];
+const ok = (c, m) => c ? pass++ : failures.push(m);
 const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), `${m}: ${JSON.stringify(a)} !== ${JSON.stringify(b)}`);
 
 // Rule book loading
@@ -355,5 +358,6 @@ eq(svp.i.find(i => /^prof\.none/.test(i[0])), ["prof.none.save", 0, "not profici
 }
 
 
-process.stdout.write(`${pass} passed, ${fail} failed\n`);
-if (fail) process.exitCode = 1;
+test(`roll-lessons logic checks (${pass + failures.length})`, () => {
+  assert.deepEqual(failures, []);
+});
