@@ -1,23 +1,23 @@
 // RL-12: roll log writes back off on failure and log one error; reads skip old days and run in parallel.
-import { test, beforeEach, afterEach } from "node:test";
+import { test } from "node:test";
 import assert from "node:assert/strict";
 import { setup } from "./helpers/env.mjs";
 
 let env = setup();
 const log = await import("../scripts/log.mjs");
-const realSetTimeout = globalThis.setTimeout;
 let timers;
 
-beforeEach(() => {
+/** Fresh world, and setTimeout records each delay instead of waiting; node:test puts it back after the test. */
+function fresh(t) {
   env = setup();
   timers = [];
-  globalThis.setTimeout = (fn, ms) => { timers.push(ms); return { ms }; };
-});
-afterEach(() => { globalThis.setTimeout = realSetTimeout; });
+  t.mock.method(globalThis, "setTimeout", (fn, ms) => { timers.push(ms); return { ms }; });
+}
 
 const roll = { total: 3, formula: "1d20", terms: [], options: { rollLessons: { v: 2, k: "check", i: [] } } };
 
-test("failed writes log one error and wait longer each time", async () => {
+test("failed writes log one error and wait longer each time", async t => {
+  fresh(t);
   const FP = foundry.applications.apps.FilePicker.implementation;
   FP.upload = async () => { throw new Error("no permission"); };
   log.logMessage({ id: "m1", rolls: [roll], speaker: {} });
@@ -31,13 +31,15 @@ test("failed writes log one error and wait longer each time", async () => {
   assert.ok(env.logged.some(l => l.level === "info" && /works again/.test(l.msg)));
 });
 
-test("test bench rolls are marked qa", async () => {
+test("test bench rolls are marked qa", async t => {
+  fresh(t);
   log.logMessage({ id: "q1", rolls: [roll], speaker: {}, flags: { "roll-lessons": { qa: true } } });
   await log.flushLog();
   assert.equal(env.uploads.at(-1).body[0].qa, true);
 });
 
-test("since skips older day folders without listing them, and reads keep file order", async () => {
+test("since skips older day folders without listing them, and reads keep file order", async t => {
+  fresh(t);
   const FP = foundry.applications.apps.FilePicker.implementation;
   const browsed = [];
   FP.browse = async (src, path) => {
