@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.13.1
+
+- No change to what players or the GM see. The chat panel code is split out of scripts/render.mjs (660 lines) into scripts/panel/ (parts, save, attack, defense, mastery), and repeated helpers (sign formatting, UUID lookup, the save DC line) now live in one place each (review RL-6).
+- New test renders a fixed set of rolls with the real text file and fails on any change to panel wording.
+
 ## 1.13.0
 
 - Faster chat: "Open breakdowns by default" is now off, so a panel is built only when it is opened. Users who set it themselves keep their choice (review RL-3).

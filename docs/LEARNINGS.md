@@ -32,3 +32,9 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 - log.mjs keeps a failure count: retry waits 30 s * 2^failures up to 30 min; one error per run of failures; tests stub setTimeout to read the waits instead of waiting. (2026-12-11, tests/log.test.mjs)
 - A changed client setting default reaches only users who never set it; Foundry keeps a stored value. (2026-12-11)
 - Bugs found: bench deleted every chat message created during its run, players' included (qa/roll-lessons-bench.js hook); USER-GUIDE said the bench's log phase sends and closes a report, the code checks batch files only; render-time unclear key held the message id, so every old message logged again per client per session (render.mjs). (2026-12-11)
+
+## Panel split (1.13.1)
+- Panel code: scripts/render.mjs (build, shell, inject) plus scripts/panel/parts.mjs (rows, notes, effect lines), save.mjs, attack.mjs, defense.mjs, mastery.mjs. scripts/util.mjs holds `signed` and `docFrom` and imports nothing. (2026-12-11)
+- tests/panel-golden.test.mjs compares panel text for 14 rolls x 2 detail levels x player/GM with tests/fixtures/panel-golden.txt. Regenerate with `GOLDEN_WRITE=1 npm test` only for an intended wording change, and read the diff. A broken DC line fails it (checked). The fake DOM has no innerHTML, so the "spell says" sentences are not covered there. (2026-12-11)
+- Two lookalike helpers are not the same, so they were not merged: render's description text (DOM-decoded, paragraphs as spaces) vs text.mjs `plainText` (fixed entity list, paragraphs as ". "), and `fromUuidSync` strict (panel: unloaded compendium entry is null) vs `strict: false` (effects, trust: returns index data). Merging either would change what players read or what the GM trusts. (2026-12-11, read code)
+- The test kit's logger has no `unclear()`; a panel row with no rule text throws in Node unless the test adds one. (2026-12-11, tests/panel-golden.test.mjs)

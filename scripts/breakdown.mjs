@@ -1,6 +1,5 @@
 import { log } from "./diag.mjs";
 import { RuleBook } from "./rules.mjs";
-import { cfg, MODULE_ID } from "./settings.mjs";
 import { expectedSources, findCombination } from "./phb.mjs";
 import { resolve, HAS_DICE } from "./text.mjs";
 import { trueStrikeData } from "./truestrike.mjs";
