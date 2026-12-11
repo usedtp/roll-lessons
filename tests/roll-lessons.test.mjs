@@ -3,43 +3,23 @@ import fs from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
+import { setup } from "./helpers/env.mjs";
+
+const env = setup({ me: "p1", modules: { "roll-lessons": { id: "roll-lessons", active: true, version: "1.6.0" } } });
+// Test data, not a mock: the dnd5e config these rules read.
+CONFIG.DND5E = { currencies: { pp: { conversion: 0.1 }, gp: { conversion: 1 }, ep: { conversion: 2 }, sp: { conversion: 10 }, cp: { conversion: 100 } }, abilities: { int: { label: "Intelligence" }, wis: { label: "Wisdom" }, cha: { label: "Charisma" }, dex: { label: "Dexterity" }, str: { label: "Strength" } }, skills: { arc: { label: "Arcana" } } };
+// rules.json over fetch: each load takes the next planned answer ("ok" or "404").
+const { uuids } = env;
 let fetchPlan = [];
 const fetched = [];
-const hooks = [];
-let rid = 0;
-globalThis.foundry = { utils: {
-  getRoute: p => `/${p}`,
-  getProperty: (o, k) => k.split(".").reduce((c, x) => c?.[x], o),
-  randomID: (n = 16) => `id${String(++rid).padStart(n - 2, "0")}`.slice(0, n)
-} };
-globalThis.Hooks = { callAll: (n, s) => hooks.push([n, s]), on() {}, once() {} };
-const notices = [];
-globalThis.ui = { notifications: { warn() {}, info: m => notices.push(m) } };
-globalThis.CONFIG = { DND5E: { currencies: { pp: { conversion: 0.1 }, gp: { conversion: 1 }, ep: { conversion: 2 }, sp: { conversion: 10 }, cp: { conversion: 100 } }, abilities: { int: { label: "Intelligence" }, wis: { label: "Wisdom" }, cha: { label: "Charisma" }, dex: { label: "Dexterity" }, str: { label: "Strength" } }, skills: { arc: { label: "Arcana" } } } };
-const store = new Map();
-globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) };
-const uuids = new Map();
-globalThis.fromUuidSync = u => uuids.get(u) ?? null;
-// Node 22 provides navigator.userAgent.
-globalThis.game = {
-  modules: { get: () => ({ version: "1.6.0" }) },
-  settings: { get: () => "" },
-  i18n: { localize: k => k, format: (k, d) => `${k} ${JSON.stringify(d)}` },
-  user: { id: "player1", name: "test", isGM: false }, users: { activeGM: null }, version: "14.369", system: { version: "6.0.6" },
-  socket: { emit() {}, on() {} }
-};
 globalThis.fetch = async url => {
   fetched.push(url);
   const next = fetchPlan.shift() ?? "ok";
   if (next === "ok") return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(new URL("../data/rules.json", import.meta.url))) };
   return { ok: false, status: 404, json: async () => ({}) };
 };
-globalThis.Roll = class {
-  constructor(f) { this.f = f; }
-  static replaceFormulaData(f, data) { return f.replace(/@([\w.-]+)/g, (_, p) => String(p.split(".").reduce((c, x) => c?.[x], data) ?? 0)); }
-  static safeEval(f) { return Function("max", "min", "floor", "ceil", `return (${f})`)(Math.max, Math.min, Math.floor, Math.ceil); }
-  evaluateSync() { return { total: Roll.safeEval(this.f) }; }
-};
+const hooks = [];
+Hooks.on("roll-lessons.rulesLoaded", s => hooks.push(["roll-lessons.rulesLoaded", s]));
 
 const { RuleBook } = await import("../scripts/rules.mjs");
 const { trueStrikeLesson } = await import("../scripts/truestrike.mjs");
@@ -178,19 +158,18 @@ eq(diceSigns("(floor((@details.level + 1) / 6))d6 + 2d8"), [1, 1], "bracketed di
 eq(batchPath(new Date("2026-10-13T04:05:06Z"), 7, "ab12"), { dir: "roll-lessons-logs/2026-10-13", name: "040506-007-ab12.json" }, "batch file name");
 
 // Reports go through usedtp Logger (1.6.0)
-const sent = [];
 const { log } = await import("../scripts/diag.mjs");
-const fallbackLogger = log();
-ok(typeof fallbackLogger.report === "function" && typeof fallbackLogger.unclear === "function", "fallback logger when usedtp Logger is missing");
-globalThis.UsedtpLogger = { forModule: (mod, opts) => ({ mod, title: opts.title, report: async (cat, payload) => { sent.push({ cat, ...payload }); return "sent"; }, unclear() {}, error() {}, debug() {}, info() {} }) };
-ok(log().mod === "roll-lessons" && log().title === "Roll Lessons", "registered with usedtp Logger");
+ok(log().moduleId === "roll-lessons" && log().title === "Roll Lessons", "registered with usedtp Logger");
+const reports = () => env.logged.filter(l => l.level === "report");
 const msg = { id: "m1", speaker: { alias: "Test Hero" } };
 const ctx = { message: msg, index: 0, roll: { formula: "1d20 + 3", total: 14 }, L: sv, panel: null };
 eq(report.reportContext({ ...ctx, text: "x", rows: ["-1d4 Penalty"] }), { messageId: "m1", roll: 0, kind: "save", formula: "1d20 + 3", total: 14, rows: ["-1d4 Penalty"], panel: "x", lessons: sv }, "report context");
+env.setReportOutcome("sent");
 ok(await report.sendReport("unclear", ctx, { rows: ["-1d4 Penalty"], comment: "a".repeat(600) }) === "sent", "report sent through usedtp Logger");
-ok(sent[0]?.cat === "unclear" && sent[0].comment.length === 500 && sent[0].context.messageId === "m1" && sent[0].context.rows[0] === "-1d4 Penalty", `report payload ${JSON.stringify(sent[0]?.context?.rows)}`);
+const sent0 = reports()[0]?.data;
+ok(reports()[0]?.msg === "unclear" && sent0?.comment.length === 500 && sent0.context.messageId === "m1" && sent0.context.rows[0] === "-1d4 Penalty", `report payload ${JSON.stringify(sent0?.context?.rows)}`);
 await report.sendReport("bogus", ctx, {});
-ok(sent[1]?.cat === "error", "unknown category sent as error");
+ok(reports()[1]?.msg === "error", "unknown category sent as error");
 
 // Review (roll log flags; old report entries are skipped)
 const oldRep = { type: "report", id: "r1", category: "unclear", kind: "save", rows: [], lessons: sv };

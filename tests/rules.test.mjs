@@ -32,7 +32,7 @@ test("unknown Rage Damage says so instead of +1", () => {
 });
 
 test("a Critical Hit on 19 names the 19, not a natural 20", () => {
-  game.user = game.users.get("gm");
+  env.setUser("gm");
   const foe = env.actor({ name: "Ogre", system: { attributes: { ac: { value: 25 } } } });
   const roll = { total: 24, isCritical: true, dice: [{ total: 19, faces: 20, results: [{ result: 19, active: true }] }], options: {} };
   const out = lines(buildBody(roll, { v: 2, k: "attack", i: [], c: {} }, { system: { targets: [{ name: "Ogre", actor: foe.uuid, ac: 25 }] } })).join("\n");
