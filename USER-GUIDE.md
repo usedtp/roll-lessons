@@ -37,7 +37,7 @@ Open Game Settings, Configure Settings, Roll Lessons.
 | Setting | Scope | Default | Effect |
 |---|---|---|---|
 | Enable Roll Lessons | World | On | Turns breakdowns on or off. Only rolls made after enabling carry a breakdown. |
-| Who sees the breakdown | World | Everyone | Everyone, or GM only. |
+| Who sees the breakdown | World | Everyone | Everyone, or GM only. GM only hides the panel; the breakdown is still stored in each roll's data. |
 | Detail level | Each user | Beginner | Beginner shows rule text. Advanced shows labels and values only. |
 | Open breakdowns by default | Each user | On | Shows each panel open under its roll. |
 | Custom rule text (JSON) | World | Empty | Overrides wording. Applies on save, also to old messages. |
@@ -45,6 +45,13 @@ Open Game Settings, Configure Settings, Roll Lessons.
 | Hide damage that can only be 0 | World | On | Hides damage rolls with no dice and no bonus (for example True Strike's extra Radiant damage below level 5) from chat cards and breakdowns. The roll is kept in the data. |
 | Error and Unclear buttons | World | On | Shows the report buttons under every breakdown. |
 | True Strike reminder | World | On | On weapon attacks: a creature that knows True Strike but did not cast it is told what it would have added, when it would help. A weapon carrying True Strike that rolls its normal Attack is flagged. True Strike needs a weapon you are proficient with that is worth at least 1 CP: no reminder for other weapons, and True Strike cast on one is flagged. A simple or martial weapon with no price set counts. Thirsting Blade and Devouring Blade add the Extra Attack line on the pact weapon only. Advanced detail shows the title, any "would have hit" line and How to fix. |
+
+What players see about other creatures follows dnd5e's own Visibility settings (Configure Settings, dnd5e, Visibility):
+
+- Attack Result Visibility: "Hide all" shows players no hit or miss, "Show only results" shows Hit or Miss without the AC, "Show results & target ACs" shows both.
+- Challenge Visibility: when it hides a DC from a player, the panel shows no DC and no Succeeded or Failed.
+- A player sees resistances, immunities and vulnerabilities, and how a caster's DC is built, only on creatures they can observe.
+- On their own creatures, and for the GM, everything is shown.
 
 ## Reading a panel
 

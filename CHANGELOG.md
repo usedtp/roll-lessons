@@ -3,6 +3,13 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.12.0
+
+- Players now see only what dnd5e's Visibility settings allow (review RL-2). Attack Result Visibility decides whether a player sees Hit or Miss and the target's AC; new short lines "Hit." and "Miss." when the AC is hidden. Challenge Visibility decides whether a player sees a DC and Succeeded or Failed. A True Strike "would have hit" line needs the AC to be visible.
+- Resistances, immunities and vulnerabilities (with the effects that grant them), and how a caster's DC is built, show to a player only for creatures they can observe. Otherwise the DC shows as "DC 15, set on (spell)".
+- The GM, and players on their own creatures, see everything as before.
+- USER-GUIDE: "GM only" hides the panel, not the data stored in the roll.
+
 ## 1.11.1
 
 - Fixed (security): the GM's browser no longer trusts the effect list a roll message carries. Before marking a one-roll effect as used, or offering a "Turn on" button in Table Check, it checks that the effect sits on the message's speaker (or an item the speaker carries), that the message's author owns that speaker, and, for "used", that the effect's own text says it applies to the next roll. The button and its text use the effect's real name. A player could before make the GM's browser flag any effect in the world, or show a "Turn on" button for an effect other than the one named (review RL-1).
