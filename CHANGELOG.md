@@ -3,6 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.13.2
+
+- The self-test that usedtp Logger runs in the GM's browser after an update no longer changes world settings (True Strike note) or posts True Strike and Pact of the Blade cast cards to chat for everyone. It changes settings in the GM's browser for one step only and applies the enchantments without casting (review RL-15).
+
 ## 1.13.1
 
 - No change to what players or the GM see. The chat panel code is split out of scripts/render.mjs (660 lines) into scripts/panel/ (parts, save, attack, defense, mastery), and repeated helpers (sign formatting, UUID lookup, the save DC line) now live in one place each (review RL-6).

@@ -1,5 +1,6 @@
 import { RuleBook } from "./rules.mjs";
 import { injectPanels } from "./render.mjs";
+import { cfg } from "./settings.mjs";
 
 /*
  * Live self-test, run by usedtp Logger in the GM's browser once per module version.
@@ -10,6 +11,13 @@ import { injectPanels } from "./render.mjs";
 
 const D = { configure: false };
 const M = { create: false };
+
+/** Run fn with some Roll Lessons settings changed in this browser only, then put them back. */
+async function withCfg(values, fn) {
+  const before = Object.fromEntries(Object.keys(values).map(k => [k, cfg[k]]));
+  Object.assign(cfg, values);
+  try { return await fn(); } finally { Object.assign(cfg, before); }
+}
 
 /** Render rolls as a chat card would and read every Roll Lessons panel on it. */
 async function panels(rolls, actor, { type = "base", visible = true } = {}) {
@@ -69,10 +77,7 @@ async function trueStrike(t, goblinAttack, goblin) {
     return p;
   };
 
-  const before = { note: game.settings.get("roll-lessons", "trueStrikeNote"), detail: game.settings.get("roll-lessons", "detail") };
-  await game.settings.set("roll-lessons", "trueStrikeNote", true);
-  await game.settings.set("roll-lessons", "detail", "beginner");
-  try {
+  await withCfg({ trueStrikeNote: true, detail: "beginner" }, async () => {
     await t.step("a crossbow attack without True Strike gets the reminder", async () => {
       const p = await shot(normal());
       t.ok(/Charisma \(\+3\) instead of Dexterity \(\+2\)/.test(p.strike), `abilities named (${p.strike})`);
@@ -80,12 +85,7 @@ async function trueStrike(t, goblinAttack, goblin) {
     });
 
     await t.step("with the setting off there is no True Strike row", async () => {
-      await game.settings.set("roll-lessons", "trueStrikeNote", false);
-      try {
-        t.equal((await shot(normal())).strike, "", "no row");
-      } finally {
-        await game.settings.set("roll-lessons", "trueStrikeNote", true);
-      }
+      await withCfg({ trueStrikeNote: false }, async () => t.equal((await shot(normal())).strike, "", "no row"));
     });
 
     await t.step("a creature without True Strike gets no reminder", async () => {
@@ -99,8 +99,7 @@ async function trueStrike(t, goblinAttack, goblin) {
       t.ok(cast, "True Strike has an enchant activity");
       const profile = cast.effects.find(e => spell.effects.get(e._id)?.name === "Ranged Weapon")?._id;
       t.ok(profile, "ranged enchantment profile");
-      const usage = await cast.use({ subsequentActions: false, consume: false, enchantmentProfile: profile }, D);
-      await cast.applyEnchantment(profile, weapon(), { chatMessage: usage.message });
+      await cast.applyEnchantment(profile, weapon());
       await t.waitFor(() => spellAttack(), { timeout: 10000 });
       const p = await shot(normal());
       t.ok(/True Strike not used\./.test(p.strike), `Case B (${p.strike})`);
@@ -111,10 +110,7 @@ async function trueStrike(t, goblinAttack, goblin) {
       t.ok(spellAttack(), "weapon has a Spellcasting Attack");
       t.equal((await shot(spellAttack())).strike, "", "no row");
     });
-  } finally {
-    await game.settings.set("roll-lessons", "trueStrikeNote", before.note);
-    await game.settings.set("roll-lessons", "detail", before.detail);
-  }
+  });
 }
 
 /** True Strike weapon check and Thirsting Blade (1.11.0). A second level 5 caster. */
@@ -149,14 +145,10 @@ async function trueStrikeWeapons(t) {
     t.ok(act, `${source.name} has an enchant activity`);
     const profile = (act.effects.find(e => source.effects.get(e._id)?.name === effectName) ?? act.effects[0])?._id;
     t.ok(profile, "enchantment profile");
-    const usage = await act.use({ subsequentActions: false, consume: false, enchantmentProfile: profile }, D);
-    await act.applyEnchantment(profile, item(target), { chatMessage: usage?.message });
+    await act.applyEnchantment(profile, item(target));
   };
 
-  const before = { note: game.settings.get("roll-lessons", "trueStrikeNote"), detail: game.settings.get("roll-lessons", "detail") };
-  await game.settings.set("roll-lessons", "trueStrikeNote", true);
-  await game.settings.set("roll-lessons", "detail", "beginner");
-  try {
+  await withCfg({ trueStrikeNote: true, detail: "beginner" }, async () => {
     await t.step("a weapon without proficiency gets no True Strike row", async () => {
       await item(bow.id).update({ "system.proficient": 0 });
       try {
@@ -204,10 +196,7 @@ async function trueStrikeWeapons(t) {
       t.ok(/True Strike\..*1d6 extra Radiant/.test(p.strike), `Case A (${p.strike})`);
       t.ok(!/more than one attack/.test(p.strike), `no Extra Attack line (${p.strike})`);
     });
-  } finally {
-    await game.settings.set("roll-lessons", "trueStrikeNote", before.note);
-    await game.settings.set("roll-lessons", "detail", before.detail);
-  }
+  });
 }
 
 export async function suite(t) {
@@ -338,15 +327,11 @@ export async function suite(t) {
   });
 
   await t.step("Advanced detail hides rule text", async () => {
-    const before = game.settings.get("roll-lessons", "detail");
-    await game.settings.set("roll-lessons", "detail", "advanced");
-    try {
+    await withCfg({ detail: "advanced" }, async () => {
       const [p] = await panels(await goblin.rollAbilityCheck({ ability: "str" }, D, M), goblin);
       t.ok(p, "panel on the check");
       t.ok(p.textCount <= 1, `rule text lines in Advanced: ${p.textCount}`);
-    } finally {
-      await game.settings.set("roll-lessons", "detail", before);
-    }
+    });
   });
 
   if (game.packs.get("dnd5e.spells24")) {
