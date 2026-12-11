@@ -232,7 +232,7 @@
   },
   "item.magic-missile": {
     "title": "Magic Missile: this is one dart",
-    "text": "dnd5e rolled the damage for one dart. Under the 2024 Player's Handbook each dart deals its own 1d4 + 1 Force damage, and the 'roll damage once' rule only covers effects that force saving throws, which Magic Missile does not. Click the card's damage button again for each remaining dart. You get 3 darts with a level 1 slot, plus 1 dart for each slot level above 1."
+    "text": "dnd5e rolled the damage for one dart. Each dart deals 1d4 + 1 Force damage, and the darts all strike at the same time. You get 3 darts with a level 1 slot, plus 1 dart for each slot level above 1. Your GM decides whether one damage roll counts for every dart; if each dart is rolled, click the card's damage button again for each remaining dart."
   },
   "healBase": {
     "title": "Healing dice",
@@ -240,7 +240,7 @@
   },
   "rageMissing": {
     "title": "Rage Damage not added",
-    "text": "The 2024 Player's Handbook gives Rage Damage to any attack that uses Strength, thrown weapons included. dnd5e only adds it to melee weapon attacks, so this total is missing it. Add +{rage} by hand."
+    "text": "The 2024 Player's Handbook gives Rage Damage to any attack that uses Strength, thrown weapons included. dnd5e only adds it to melee weapon attacks, so this total is missing it. Add {rage} by hand."
   },
   "prof.none": {
     "title": "No proficiency",

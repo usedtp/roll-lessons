@@ -660,7 +660,20 @@ function rageCheck(config, rc, x, lessons) {
   if (!actionType || actionType === "mwak" || !["rwak", "mwak"].includes(actionType)) return;
   const raw = foundry.utils.getProperty(x.actor.system, "bonuses.mwak.damage") || foundry.utils.getProperty(x.actor.system, "rolls.damage.mwak.bonus");
   const value = raw ? resolve(String(raw).replace(/^\+\s*/, ""), rc?.data) : undefined;
-  lessons.c.rg = typeof value === "number" ? value : 1;
+  lessons.c.rg = typeof value === "number" ? value : rageDamage(x.actor);
+}
+
+/**
+ * Rage Damage from the Barbarian's own scale value, else from Barbarian level (2024: +2 at levels 1-8,
+ * +3 at 9-15, +4 at 16+, as dnd5e 6.0.6's Barbarian "rage-damage" scale). null when neither is known.
+ */
+export function rageDamage(actor) {
+  const scale = foundry.utils.getProperty(actor?.system ?? {}, "scale.barbarian.rage-damage");
+  const v = typeof scale === "number" ? scale : scale?.value;
+  if (typeof v === "number" && v > 0) return v;
+  const lvl = Number(actor?.classes?.barbarian?.system?.levels);
+  if (!lvl) return null;
+  return lvl >= 16 ? 4 : lvl >= 9 ? 3 : 2;
 }
 
 /** Advantage reasons. Called once the roll exists and its advantage mode is final. */

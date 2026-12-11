@@ -292,7 +292,9 @@ function attackNotes(message, roll, body) {
     const see = attackVisibility(targetActor(tg));
     if (!see.result) continue;
     const ac = see.ac ? targetAC(tg) : undefined;
-    if (natural === 20 || roll.isCritical) lines.push(game.i18n.format("ROLLLESSONS.panel.attackCrit", { name: tg.name }));
+    // A Critical Hit below 20 comes from an expanded critical range (such as Improved Critical).
+    if (roll.isCritical && typeof natural === "number" && natural < 20) lines.push(game.i18n.format("ROLLLESSONS.panel.attackCritRange", { name: tg.name, n: natural }));
+    else if (natural === 20 || roll.isCritical) lines.push(game.i18n.format("ROLLLESSONS.panel.attackCrit", { name: tg.name }));
     else if (natural === 1 || roll.isFumble) lines.push(game.i18n.format("ROLLLESSONS.panel.attackFumble", { name: tg.name }));
     else if (!see.ac) {
       const hit = attackHits(tg, roll);
@@ -498,8 +500,9 @@ export function buildBody(roll, L, message) {
   }
 
   if (L.c?.rg !== undefined) {
-    const d = RuleBook.describe("rageMissing", { ...ctx, rage: L.c.rg });
-    if (d) body.append(note(d.title, [d.text, fixLine("rageMissing", { rage: signed(L.c.rg) })]));
+    const rage = typeof L.c.rg === "number" ? signed(L.c.rg) : t("panel.rageUnknown");
+    const d = RuleBook.describe("rageMissing", { ...ctx, rage });
+    if (d) body.append(note(d.title, [d.text, fixLine("rageMissing", { rage })]));
   }
 
   // Effects that would change this roll but are turned off (Rage that ran out, an unequipped item).

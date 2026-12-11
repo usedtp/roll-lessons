@@ -3,6 +3,15 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.12.1
+
+Rule text checked against the 2024 SRD content in dnd5e 6.0.6.
+
+- Magic Missile note: removed the claim that the "roll damage once" rule only covers saving throws. It now says what the spell says (3 darts, +1 per slot level above 1, 1d4 + 1 Force each, all strike at the same time) and leaves one roll or one per dart to the GM (review RL-4).
+- True Strike "How to fix" no longer says the spell lasts until your next turn. The 2024 spell is instantaneous: its attack is made as part of casting it (review RL-9).
+- Rage Damage note: when the bonus cannot be read, the value now comes from the Barbarian's Rage Damage scale or level (+2, +3 at 9, +4 at 16). If neither is known, it says "your Rage Damage" with that table, instead of a wrong "+1" (review RL-10).
+- A Critical Hit on a 19 (or lower, from an expanded critical range) now names the die it rolled instead of "natural 20" (review RL-11).
+
 ## 1.12.0
 
 - Players now see only what dnd5e's Visibility settings allow (review RL-2). Attack Result Visibility decides whether a player sees Hit or Miss and the target's AC; new short lines "Hit." and "Miss." when the AC is hidden. Challenge Visibility decides whether a player sees a DC and Succeeded or Failed. A True Strike "would have hit" line needs the AC to be visible.
