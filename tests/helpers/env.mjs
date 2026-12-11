@@ -52,6 +52,7 @@ export function setup(o = {}) {
     const ownership = { default: OWNERSHIP.NONE };
     for (const u of owners) ownership[u] = OWNERSHIP.OWNER;
     const a = doc({ ...(id ? { id } : {}), name, type, system }, { ownership });
+    a.documentName = "Actor";
     a.uuid = `Actor.${a.id}`;
     a.items = new Coll();
     a.effects = new Coll();
@@ -65,6 +66,7 @@ export function setup(o = {}) {
   /** An embedded item on an actor; it shares the actor's ownership. */
   env.item = (actor, { id, name = "Item", type = "weapon", system = {} } = {}) => {
     const i = doc({ ...(id ? { id } : {}), name, type, system }, { ownership: actor.ownership });
+    i.documentName = "Item";
     i.parent = actor;
     i.actor = actor;
     i.uuid = `${actor.uuid}.Item.${i.id}`;
@@ -75,8 +77,9 @@ export function setup(o = {}) {
   };
 
   /** An active effect on an actor or item; it shares its parent's ownership. */
-  env.effect = (parent, { id, name = "Effect", disabled = false, changes = [], flags = {} } = {}) => {
-    const e = doc({ ...(id ? { id } : {}), name, disabled, changes, flags, duration: {} }, { ownership: parent.ownership });
+  env.effect = (parent, { id, name = "Effect", disabled = false, changes = [], flags = {}, description = "", duration = {} } = {}) => {
+    const e = doc({ ...(id ? { id } : {}), name, disabled, changes, flags, description, duration }, { ownership: parent.ownership });
+    e.documentName = "ActiveEffect";
     e.parent = parent;
     e.uuid = `${parent.uuid}.ActiveEffect.${e.id}`;
     parent.effects.set(e.id, e);
@@ -88,6 +91,7 @@ export function setup(o = {}) {
   env.message = ({ author = game.user.id, actor = null, rolls = [], whisper = [] } = {}) => {
     const m = doc({ rolls, whisper }, { author: game.users.get(author) });
     m.speaker = actor ? { actor: actor.id, alias: actor.name } : {};
+    m.speakerActor = actor;
     m.isRoll = rolls.length > 0;
     env.messages.push(m);
     return m;

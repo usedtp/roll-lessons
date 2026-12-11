@@ -1,6 +1,7 @@
 import { MODULE_ID } from "./settings.mjs";
 import { RuleBook } from "./rules.mjs";
 import { resolve, describeFormula, plainText, pickSentence, nameTheCaster, conditionClauses, NEXT_ROLL } from "./text.mjs";
+import { trustedEffect, actorOf } from "./trust.mjs";
 
 /*
  * Effect attribution: which active effects, rules and sheet settings put a bonus or penalty into a roll,
@@ -262,17 +263,25 @@ export function allExplanations(L) {
   return out;
 }
 
+/** True when the effect's own text, or its source item's, says it applies to the next roll only. */
+export function appliesOnce(effect) {
+  const item = effectOrigin(effect, actorOf(effect)).item;
+  return NEXT_ROLL.test(`${plainText(effect?.description)} ${plainText(item?.system?.description?.value)}`);
+}
+
 /**
  * Run by the log writer (the active GM) when a roll message is created: effects that apply to one roll
- * only are marked as used, so a later roll that still finds them can say so.
+ * only are marked as used, so a later roll that still finds them can say so. The message only names
+ * candidates: the effect must sit on the message's speaker, whose owner wrote the message, and its own
+ * text must say it applies to one roll.
  */
 export async function markUsed(message, isWriter) {
   if (!isWriter?.()) return;
   for (const roll of message?.rolls ?? []) {
     for (const ex of allExplanations(roll.options?.rollLessons)) {
-      if (!ex.x1 || !ex.u) continue;
-      const effect = docFrom(ex.u);
-      if (!effect || effect.flags?.[MODULE_ID]?.usedBy) continue;
+      if (!ex?.x1 || !ex.u) continue;
+      const effect = trustedEffect(message, ex.u);
+      if (!effect || effect.flags?.[MODULE_ID]?.usedBy || !appliesOnce(effect)) continue;
       try { await effect.setFlag(MODULE_ID, "usedBy", message.id); } catch (err) { /* no permission or deleted */ }
     }
   }

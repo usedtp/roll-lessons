@@ -9,3 +9,8 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 - The kit's logger stub is `game.modules.get("usedtp-logger").api`; main.mjs reads that before `globalThis.UsedtpLogger`, so a test stubs `selfTest` there. (2026-12-11, load.test.mjs failed until changed)
 - `onRulesLoaded` (render.mjs) reads `document`, so loading rules in Node needs a `document` stub. (2026-12-11, load.test.mjs)
 - The shared CI checks only scripts/ and tests/; qa/ is not syntax-checked or linted. (2026-12-11, read check.yml at 69d9ec2)
+
+## GM-side trust (1.11.1)
+- Roll Lessons has no socket and no player-to-GM request: the GM's client reads roll data from every createChatMessage (markUsed, watchOff). That data is written by the roller's client, so treat every uuid and name in it as untrusted. scripts/trust.mjs `trustedEffect(message, uuid)` accepts an effect only on the message's speaker (or an item it carries) when the message's author owns the speaker. Labels use `effect.name`, never message text. (2026-12-11, tests/trust.test.mjs)
+- `markUsed` re-checks "next roll" from the effect's own text and its source item's (`appliesOnce`), not the message's `x1`. (2026-12-11)
+- Unverified, check live: `ChatMessage#speakerActor` and `message.author` (a User) are read for the check; the kit has no ChatMessage, so tests set them on the message. Bug found: the old to-do's "who" used `effect.parent.name`, which is the item's name for an effect on an item; now the actor's name. (2026-12-11, read offeffects.mjs at 70a40b7)
