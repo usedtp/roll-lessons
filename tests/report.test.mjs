@@ -45,3 +45,65 @@ test("without usedtp Logger the adapter reports not-saved", async () => {
   delete globalThis.UsedtpLogger;
   try { assert.equal(await log().report("error", {}), "not-saved"); } finally { globalThis.UsedtpLogger = kit; }
 });
+
+// The Error and Unclear buttons under a panel: the dialog lists the panel's rows, and only ticked rows are sent.
+const { installDom } = await import("./helpers/dom.mjs");
+const { reportBar } = await import("../scripts/report.mjs");
+
+/** A panel with two rows, as render.mjs builds them. */
+function panel() {
+  const p = document.createElement("div");
+  for (const [v, label] of [["+3", "Strength modifier"], ["-1d4", "Penalty"]]) {
+    const r = document.createElement("div");
+    r.className = "rl-row";
+    const a = document.createElement("span"); a.className = "rl-value"; a.textContent = v;
+    const b = document.createElement("span"); b.className = "rl-label"; b.textContent = label;
+    r.append(a, b);
+    p.append(r);
+  }
+  return p;
+}
+const press = async (bar, category) => { bar.querySelector(`.rl-report-${category}`).click(); await env.settle(); };
+const reports = () => env.logged.filter(l => l.level === "report");
+
+test("the Unclear button sends the ticked rows and the comment as an unclear report", async () => {
+  installDom();
+  env.setReportOutcome("logged");
+  const before = reports().length;
+  env.dialogAnswer = dialog => {
+    assert.match(dialog.content, /\+3 Strength modifier/);
+    assert.match(dialog.content, /-1d4 Penalty/);
+    // The ok callback reads the form: the second row ticked and a comment typed.
+    const form = { elements: { row1: { checked: true }, comment: { value: "why minus?" } } };
+    return dialog.ok.callback({}, { form });
+  };
+  const bar = reportBar({ message: { id: "m1" }, index: 0, roll: { formula: "1d20 + 3", total: 9 }, L: { k: "save" }, panel: panel() });
+  await press(bar, "unclear");
+  const sent = reports().slice(before);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].msg, "unclear");
+  assert.deepEqual(sent[0].data.context.rows, ["-1d4 Penalty"]);
+  assert.equal(sent[0].data.comment, "why minus?");
+  assert.equal(sent[0].data.context.messageId, "m1");
+});
+
+test("closing the report dialog sends nothing", async () => {
+  installDom();
+  const before = reports().length;
+  env.dialogAnswer = () => null;
+  await press(reportBar({ message: { id: "m2" }, panel: panel() }, ), "error");
+  assert.equal(reports().length, before);
+});
+
+test("report text from a panel is escaped in the dialog", async () => {
+  installDom();
+  let content = "";
+  env.dialogAnswer = dialog => { content = dialog.content; return null; };
+  const p = document.createElement("div");
+  const r = document.createElement("div"); r.className = "rl-row";
+  const b = document.createElement("span"); b.className = "rl-label"; b.textContent = "<img src=x onerror=alert(1)>";
+  r.append(b); p.append(r);
+  await press(reportBar({ message: { id: "m3" }, panel: p }), "error");
+  assert.doesNotMatch(content, /<img/);
+  assert.match(content, /&lt;img/);
+});

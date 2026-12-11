@@ -49,6 +49,11 @@ export function setup(o = {}) {
   globalThis.fromUuidSync = (uuid, opts) => uuids.get(uuid) ?? kitFromUuidSync(uuid, opts);
   globalThis.fromUuid = async uuid => globalThis.fromUuidSync(uuid);
 
+  // KIT-GAP: foundry.applications.api.DialogV2. prompt() records the dialog and answers with env.dialogAnswer(dialog).
+  env.dialogs = [];
+  env.dialogAnswer = () => null;
+  foundry.applications.api = { DialogV2: { prompt: async o => { env.dialogs.push(o); return env.dialogAnswer(o); } } };
+
   globalThis.fetch = async () => ({ ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(RULES, "utf8")) });
   // No DOM in Node: a page with no panels. Tests that build panels replace this.
   globalThis.document ??= { querySelectorAll: () => [], styleSheets: [] };
