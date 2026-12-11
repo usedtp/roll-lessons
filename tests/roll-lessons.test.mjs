@@ -298,7 +298,7 @@ eq(svp.i.find(i => /^prof\.none/.test(i[0])), ["prof.none.save", 0, "not profici
 
   // Case B
   const lb = build({ effects: [ranged] });
-  eq(trueStrikeLesson(lb, roll(13), [{ ac: 14 }]), { title: "True Strike not used.", text: "True Strike is on this weapon, but this roll used its normal Attack, so it used Dexterity (+2), not Charisma (+3).", hit: [], extra: null, fix: "How to fix: roll the weapon's Spellcasting Attack instead. True Strike ends at the start of your next turn." }, "Case B text");
+  eq(trueStrikeLesson(lb, roll(13), [{ ac: 14 }]), { title: "True Strike not used.", text: "True Strike is on this weapon, but this roll used its normal Attack, so it used Dexterity (+2), not Charisma (+3).", hit: [], extra: null, fix: "How to fix: roll the weapon's Spellcasting Attack instead. True Strike's attack is made as part of casting it, so cast it and roll the Spellcasting Attack in the same action." }, "Case B text");
   eq(build({ effects: [ranged], cha: 2 }).ts, undefined, "Case B with equal modifiers: no row");
   eq(build({ effects: [ranged], items: [] }).ts?.k, "B", "Case B comes from the weapon");
   eq(build({ effects: [{ ...ranged, active: false }] }).ts?.k, "A", "ended enchantment is ignored");
