@@ -97,5 +97,13 @@ export function setup(o = {}) {
     return m;
   };
 
+  // usedtp Logger 1.9.0+: scripts/diag.mjs calls UsedtpLogger.forModule. The kit's logger has no unclear(), so add it.
+  globalThis.UsedtpLogger = {
+    forModule: id => ({
+      ...game.modules.get("usedtp-logger").api.get(id),
+      unclear: (key, msg, data) => { env.logged.push({ module: id, level: "unclear", key, msg, data }); return "logged"; },
+      trace: () => []
+    })
+  };
   return env;
 }

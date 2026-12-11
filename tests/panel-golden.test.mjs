@@ -13,9 +13,6 @@ const { RuleBook } = await import("../scripts/rules.mjs");
 const { buildBody } = await import("../scripts/render.mjs");
 const { cfg } = await import("../scripts/settings.mjs");
 await RuleBook.load();
-// The test kit's logger has no unclear(); rows with no rule text call it.
-const lg = (await import("../scripts/diag.mjs")).log();
-lg.unclear ??= () => {};
 const lang = JSON.parse(fs.readFileSync(new URL("../lang/en.json", import.meta.url), "utf8")).ROLLLESSONS;
 const look = k => k.split(".").slice(1).reduce((o, p) => o?.[p], lang) ?? k;
 game.i18n.localize = look;

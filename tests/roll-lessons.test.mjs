@@ -118,7 +118,7 @@ const sliverText = "<p>You try to sliver the mind of one creature you can see wi
 const msItem = { documentName: "Item", name: "Mind Sliver", uuid: "Actor.kara.Item.ms", actor: kara, system: { description: { value: sliverText }, properties: new Set() } };
 const msAct = { documentName: "Activity", uuid: "Actor.kara.Item.ms.Activity.save1", item: msItem };
 uuids.set(msAct.uuid, msAct);
-const mara = { documentName: "Actor", name: "Mara", uuid: "Actor.mara", id: "mara", items: [],
+const mara = { documentName: "Actor", name: "Test Hero", uuid: "Actor.mara", id: "mara", items: [],
   system: { abilities: { int: { mod: 3, save: { prof: { multiplier: 0 } }, check: { prof: { multiplier: 0 } } }, wis: { mod: 3 } }, skills: { arc: { prof: { multiplier: 0 } } }, attributes: { prof: 2 } },
   appliedEffects: [] };
 const slivered = { name: "Slivered", uuid: "Actor.mara.ActiveEffect.sl", origin: msAct.uuid, description: "", duration: { value: 1, units: "rounds" },
@@ -183,9 +183,9 @@ const sent = [];
 const { log } = await import("../scripts/diag.mjs");
 const fallbackLogger = log();
 ok(typeof fallbackLogger.report === "function" && typeof fallbackLogger.unclear === "function", "fallback logger when usedtp Logger is missing");
-game.modules.get = id => (id === "usedtp-logger" ? { api: { register: (mod, opts) => ({ mod, title: opts.title, report: async (cat, payload) => { sent.push({ cat, ...payload }); return "sent"; }, unclear() {}, error() {}, debug() {}, info() {} }) } } : { version: "1.6.0" });
+globalThis.UsedtpLogger = { forModule: (mod, opts) => ({ mod, title: opts.title, report: async (cat, payload) => { sent.push({ cat, ...payload }); return "sent"; }, unclear() {}, error() {}, debug() {}, info() {} }) };
 ok(log().mod === "roll-lessons" && log().title === "Roll Lessons", "registered with usedtp Logger");
-const msg = { id: "m1", speaker: { alias: "Mara" } };
+const msg = { id: "m1", speaker: { alias: "Test Hero" } };
 const ctx = { message: msg, index: 0, roll: { formula: "1d20 + 3", total: 14 }, L: sv, panel: null };
 eq(report.reportContext({ ...ctx, text: "x", rows: ["-1d4 Penalty"] }), { messageId: "m1", roll: 0, kind: "save", formula: "1d20 + 3", total: 14, rows: ["-1d4 Penalty"], panel: "x", lessons: sv }, "report context");
 ok(await report.sendReport("unclear", ctx, { rows: ["-1d4 Penalty"], comment: "a".repeat(600) }) === "sent", "report sent through usedtp Logger");

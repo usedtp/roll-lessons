@@ -132,7 +132,10 @@
       "send": "Send report",
       "sent": "Report sent to the GM.",
       "logged": "Report saved in the log.",
-      "queued": "No GM is online. Your report is saved in this browser and will be sent when a GM connects."
+      "queued": "No GM is online. Your report is saved in this browser and will be sent when a GM connects.",
+      "rejected": "The GM's browser did not accept this report, so it was not saved.",
+      "notSaved": "Report not saved: usedtp Logger is not installed or not turned on in this world.",
+      "notSent": "The report could not be sent and was not saved. Try again, or tell the GM."
     },
     "trueStrike": {
       "titleA": "True Strike.",
