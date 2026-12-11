@@ -6,21 +6,9 @@ import assert from "node:assert/strict";
 import { setup } from "./helpers/env.mjs";
 
 const env = setup({ me: "p1", modules: { "roll-lessons": { id: "roll-lessons", active: true, version: "1.6.0" } } });
+const { uuids } = env;
 // Test data, not a mock: the dnd5e config these rules read.
 CONFIG.DND5E = { currencies: { pp: { conversion: 0.1 }, gp: { conversion: 1 }, ep: { conversion: 2 }, sp: { conversion: 10 }, cp: { conversion: 100 } }, abilities: { int: { label: "Intelligence" }, wis: { label: "Wisdom" }, cha: { label: "Charisma" }, dex: { label: "Dexterity" }, str: { label: "Strength" } }, skills: { arc: { label: "Arcana" } } };
-// rules.json over fetch: each load takes the next planned answer ("ok" or "404").
-const { uuids } = env;
-let fetchPlan = [];
-const fetched = [];
-globalThis.fetch = async url => {
-  fetched.push(url);
-  const next = fetchPlan.shift() ?? "ok";
-  if (next === "ok") return { ok: true, status: 200, json: async () => JSON.parse(fs.readFileSync(new URL("../data/rules.json", import.meta.url))) };
-  return { ok: false, status: 404, json: async () => ({}) };
-};
-const hooks = [];
-Hooks.on("roll-lessons.rulesLoaded", s => hooks.push(["roll-lessons.rulesLoaded", s]));
-
 const { RuleBook } = await import("../scripts/rules.mjs");
 const { trueStrikeLesson } = await import("../scripts/truestrike.mjs");
 const { repairParts, buildLessons } = await import("../scripts/breakdown.mjs");
@@ -35,19 +23,7 @@ const { review } = await import("../scripts/review.mjs");
 const ok = (c, m) => { const pass = !!c; test(m, () => assert.ok(pass, m)); };
 const eq = (a, b, m) => { const got = JSON.stringify(a), want = JSON.stringify(b); test(m, () => assert.equal(got, want, m)); };
 
-// Rule book loading
-fetchPlan = ["ok"];
-ok(await RuleBook.load() === true && RuleBook.status.state === "ok", "rules load");
-ok(fetched.at(-1).endsWith("rules.json?v=1.6.0"), `cache-busting url ${fetched.at(-1)}`);
-ok(RuleBook.status.count > 50 && "cantripUpgrade" in RuleBook.data, "rules count and new key");
-ok(hooks.some(([n, s]) => n === "roll-lessons.rulesLoaded" && s.state === "ok"), "rulesLoaded hook");
-fetchPlan = ["404", "ok"];
-ok(await RuleBook.load() === true && RuleBook.status.state === "ok", "retry after one failure");
-const keep = RuleBook.data;
-fetchPlan = ["404", "404"];
-ok(await RuleBook.load() === false && RuleBook.status.state === "failed" && RuleBook.status.error === "HTTP 404", "fails after two attempts with reason");
-ok(RuleBook.data === keep, "failed reload keeps previous rules");
-fetchPlan = ["ok"];
+// Rule book loading and retries: tests/rules-load.test.mjs
 await RuleBook.load();
 
 // Repair of parts split inside brackets (Automated Conditions 5e)
