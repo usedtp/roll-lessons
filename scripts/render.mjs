@@ -5,6 +5,7 @@ import { log } from "./diag.mjs";
 import { exLabel, appliedEarly } from "./effects.mjs";
 import { reportBar } from "./report.mjs";
 import { trueStrikeLesson } from "./truestrike.mjs";
+import { canSeeChallenge, attackVisibility, canSeeCreature } from "./visibility.mjs";
 
 const t = key => game.i18n.localize(`ROLLLESSONS.${key}`);
 const signed = n => (n >= 0 ? `+${n}` : `${n}`);
@@ -187,6 +188,8 @@ function saveConsequence(ok, item, who) {
 function saveNotes(message, roll, body, L) {
   const dc = roll.options?.target;
   if (typeof dc !== "number") return false;
+  // dnd5e's Challenge Visibility hides the DC and the success or failure; the panel then says nothing about either.
+  if (!canSeeChallenge(message)) return hiddenSaveNotes(message, body, L);
   const activity = docFrom(message?.system?.activity?.uuid);
   const lines = [];
   const isSave = ["save", "concentration"].includes(L?.k);
@@ -201,7 +204,7 @@ function saveNotes(message, roll, body, L) {
     const p = caster?.system?.attributes?.prof;
     if (ability && item) lines.push(game.i18n.format("ROLLLESSONS.panel.saveWhyAbility", { item: item.name, ability }));
     if (cfg.detail === "beginner") lines.push(t("panel.saveWhat"));
-    if (typeof m === "number" && typeof p === "number" && 8 + m + p === dc) {
+    if (typeof m === "number" && typeof p === "number" && 8 + m + p === dc && canSeeCreature(caster)) {
       lines.push(game.i18n.format("ROLLLESSONS.panel.dcBuilt", { dc, caster: caster.name, ability: abilityLabel(abilityId), mod: signed(m), prof: signed(p) }));
     } else if (item) {
       lines.push(game.i18n.format("ROLLLESSONS.panel.dcSet", { dc, item: item.name }));
@@ -220,7 +223,7 @@ function saveNotes(message, roll, body, L) {
     const abilityId = calc === "spellcasting" ? (item?.system?.ability || caster?.system?.attributes?.spellcasting) : (calc && caster?.system?.abilities?.[calc] ? calc : null);
     const m = abilityId ? caster?.system?.abilities?.[abilityId]?.mod : null;
     const p = caster?.system?.attributes?.prof;
-    if (typeof m === "number" && typeof p === "number" && 8 + m + p === dc) {
+    if (typeof m === "number" && typeof p === "number" && 8 + m + p === dc && canSeeCreature(caster)) {
       lines.push(game.i18n.format("ROLLLESSONS.panel.dcBuilt", { dc, caster: caster.name, ability: abilityLabel(abilityId), mod: signed(m), prof: signed(p) }));
     } else if (item) {
       lines.push(game.i18n.format("ROLLLESSONS.panel.dcSet", { dc, item: item.name }));
@@ -236,6 +239,19 @@ function saveNotes(message, roll, body, L) {
   return true;
 }
 
+/** A save whose DC this player may not see: why this ability, and what a save is; no DC, no outcome. */
+function hiddenSaveNotes(message, body, L) {
+  if (!["save", "concentration"].includes(L?.k)) return true;
+  const activity = docFrom(message?.system?.activity?.uuid);
+  const item = activity?.item;
+  const lines = [];
+  const ability = abilityLabel(L?.c?.a ?? activity?.save?.ability?.first?.());
+  if (ability && item) lines.push(game.i18n.format("ROLLLESSONS.panel.saveWhyAbility", { item: item.name, ability }));
+  if (cfg.detail === "beginner") lines.push(t("panel.saveWhat"));
+  if (lines.length) body.append(note(`${t("panel.saveAgainst")} ${item?.name ?? ""}`.trim(), lines));
+  return true;
+}
+
 function targetActor(t) {
   return docFrom(t?.actor) ?? docFrom(t?.token)?.actor ?? null;
 }
@@ -248,7 +264,7 @@ function targetAC(tg) {
 
 /** True Strike reminder row. Its value is not a number, so it never changes what the rows add up to. */
 function trueStrikeRow(message, roll, body, L) {
-  const targets = (message?.system?.targets ?? []).map(tg => ({ ac: targetAC(tg) }));
+  const targets = (message?.system?.targets ?? []).filter(tg => attackVisibility(targetActor(tg)).ac).map(tg => ({ ac: targetAC(tg) }));
   const lesson = trueStrikeLesson(L, roll, targets);
   if (!lesson) return;
   const beginner = cfg.detail === "beginner";
@@ -270,15 +286,29 @@ function attackNotes(message, roll, body) {
   }
   const die = roll.dice?.[0];
   const natural = die?.total;
-  const lines = targets.map(tg => {
-    const ac = targetAC(tg);
-    if (natural === 20 || roll.isCritical) return game.i18n.format("ROLLLESSONS.panel.attackCrit", { name: tg.name });
-    if (natural === 1 || roll.isFumble) return game.i18n.format("ROLLLESSONS.panel.attackFumble", { name: tg.name });
-    if (typeof ac !== "number") return `${tg.name}: ${roll.total}`;
-    return game.i18n.format(roll.total >= ac ? "ROLLLESSONS.panel.attackHit" : "ROLLLESSONS.panel.attackMiss", { name: tg.name, total: roll.total, ac });
-  });
+  const lines = [];
+  for (const tg of targets) {
+    // dnd5e's Attack Result Visibility: a player may see nothing, the hit or miss only, or the AC too.
+    const see = attackVisibility(targetActor(tg));
+    if (!see.result) continue;
+    const ac = see.ac ? targetAC(tg) : undefined;
+    if (natural === 20 || roll.isCritical) lines.push(game.i18n.format("ROLLLESSONS.panel.attackCrit", { name: tg.name }));
+    else if (natural === 1 || roll.isFumble) lines.push(game.i18n.format("ROLLLESSONS.panel.attackFumble", { name: tg.name }));
+    else if (!see.ac) {
+      const hit = attackHits(tg, roll);
+      if (hit !== null) lines.push(game.i18n.format(hit ? "ROLLLESSONS.panel.attackHitNoAC" : "ROLLLESSONS.panel.attackMissNoAC", { name: tg.name }));
+    } else if (typeof ac !== "number") lines.push(`${tg.name}: ${roll.total}`);
+    else lines.push(game.i18n.format(roll.total >= ac ? "ROLLLESSONS.panel.attackHit" : "ROLLLESSONS.panel.attackMiss", { name: tg.name, total: roll.total, ac }));
+  }
+  if (!lines.length) return false;
   body.append(note(t("panel.outcome"), lines));
   return true;
+}
+
+/** Hit or miss against one target without showing its AC, or null when unknown. */
+function attackHits(tg, roll) {
+  const ac = targetAC(tg);
+  return typeof ac === "number" ? roll.total >= ac : null;
 }
 
 /** Resistance, Immunity and Vulnerability of each target to this damage. */
@@ -293,6 +323,7 @@ function defenseNotes(message, roll, body) {
   const lines = [];
   for (const tg of targets) {
     const actor = targetActor(tg);
+    if (!canSeeCreature(actor)) continue;
     const traits = actor?.system?.traits;
     if (!traits) continue;
     const has = k => {
@@ -345,7 +376,7 @@ function masteryNote(message, L, body) {
 }
 
 /** Builds the panel body. Called only when the panel is opened. */
-function buildBody(roll, L, message) {
+export function buildBody(roll, L, message) {
   const beginner = cfg.detail === "beginner";
   const isD20 = isD20Kind(L.k);
   const opts = roll.options ?? {};
@@ -501,7 +532,7 @@ function buildBody(roll, L, message) {
     try { trueStrikeRow(message, roll, body, L); } catch (err) { log().error("true strike row failed", err, { messageId: message?.id }); }
   }
   if (L.k === "damage") defenseNotes(message, roll, body);
-  if (!outcomeShown && typeof opts.target === "number" && L.k !== "attack") {
+  if (!outcomeShown && typeof opts.target === "number" && L.k !== "attack" && canSeeChallenge(message)) {
     const d = RuleBook.describe("target", { ...ctx, target: opts.target });
     body.append(note(t("panel.target"), [d?.text || String(opts.target)]));
   }

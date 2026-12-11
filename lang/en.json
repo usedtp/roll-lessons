@@ -68,6 +68,8 @@
       "outcome": "Outcome",
       "attackHit": "{name}: Hit. {total} meets AC {ac}.",
       "attackMiss": "{name}: Miss. {total} is below AC {ac}.",
+      "attackHitNoAC": "{name}: Hit.",
+      "attackMissNoAC": "{name}: Miss.",
       "attackCrit": "{name}: Critical Hit (natural 20). Hits regardless of AC.",
       "attackFumble": "{name}: Miss (natural 1). Misses regardless of AC.",
       "defenses": "Target defenses",
