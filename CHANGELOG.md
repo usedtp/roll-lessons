@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.15.1
+
+- Internal: the roll log review reads roll entries only. The old report and panel-issue grouping, kept for logs written before 1.6.0, is gone; such entries are still skipped. `readAllLogs` loses its `onlyReports` option. The developer script qa/roll-lessons-review.js needs Roll Lessons 1.15.1 or newer (review RL-14).
+- Internal: every logic check in the tests is now its own test, so a failure names the check (review RL-14).
+
 ## 1.15.0
 
 - A branch can be tested in a live world before release with usedtp Logger's dry run (`UsedtpLogger.selfTest.dryRun`). While it runs, only the branch copy adds panels and writes the roll log; the installed copy steps aside and takes over again afterwards. Needs Roll Lessons 1.15.0 or newer installed (review RL-5).

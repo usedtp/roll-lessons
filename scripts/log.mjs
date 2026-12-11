@@ -189,14 +189,14 @@ async function readJSON(path) {
 }
 
 /** All log entries, oldest first. Each entry gets `_file`. `since` (YYYY-MM-DD) skips older days. */
-export async function readAllLogs({ onlyReports = false, since } = {}) {
+export async function readAllLogs({ since } = {}) {
   const out = [];
   const paths = await listLogFiles({ since });
   const lists = await mapLimit(paths, READ_PARALLEL, readJSON);
   for (const [i, path] of paths.entries()) {
     const list = lists[i];
     if (!Array.isArray(list)) continue;
-    for (const e of list) if (!onlyReports || e?.type === "report") out.push({ ...e, _file: path });
+    for (const e of list) out.push({ ...e, _file: path });
   }
   return out;
 }
