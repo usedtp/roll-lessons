@@ -5,7 +5,7 @@ export const cfg = {
   enabled: true,
   visibility: "all",
   detail: "beginner",
-  expanded: true,
+  expanded: false,
   rollLog: true,
   hideZeroDamage: true,
   reportButtons: true,
@@ -32,7 +32,7 @@ export function registerSettings(onRulesChange) {
     scope: "client", type: String, default: "beginner",
     choices: { beginner: "ROLLLESSONS.settings.detail.beginner", advanced: "ROLLLESSONS.settings.detail.advanced" }
   });
-  reg("expanded", { scope: "client", type: Boolean, default: true });
+  reg("expanded", { scope: "client", type: Boolean, default: false });
   reg("customRules", { scope: "world", type: String, default: "", onChange: () => onRulesChange?.() });
   reg("rollLog", { scope: "world", type: Boolean, default: true, restricted: true });
   reg("hideZeroDamage", { scope: "world", type: Boolean, default: true });

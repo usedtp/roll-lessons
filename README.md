@@ -46,7 +46,7 @@ Open **Game Settings**, **Configure Settings**, **Roll Lessons**.
 | Enable Roll Lessons | On | Turns breakdowns on or off |
 | Who sees the breakdown | Everyone | Everyone, or GM only |
 | Detail level | Beginner | Beginner shows rule text. Advanced shows labels and values |
-| Open breakdowns by default | On | Shows each panel open under its roll |
+| Open breakdowns by default | Off | Shows each panel open under its roll |
 | Custom rule text (JSON) | Empty | Overrides the wording of any rule |
 | Roll log (GM) | On | Saves every roll's breakdown to `Data/roll-lessons-logs/`, one folder per day |
 | Hide damage that can only be 0 | On | Hides damage rolls that can only total 0, such as True Strike's extra damage below level 5 |
@@ -62,7 +62,7 @@ Full details, limits and troubleshooting: [USER-GUIDE.md](USER-GUIDE.md).
 - Rule text follows the 2024 Player's Handbook.
 - Only rolls made after the module is enabled get a panel.
 - Rolls typed in chat (`/roll 1d20+5`) are not dnd5e rolls and get no panel.
-- Tested live with Foundry 14.369 and dnd5e 6.0.6. `qa/roll-lessons-bench.js` rolls every weapon and spell in your compendiums and checks each breakdown.
+- Tested live with Foundry 14.369 and dnd5e 6.0.6. `qa/roll-lessons-bench.js` (developer tool in this repository, not in the module zip) rolls every weapon and spell in your compendiums and checks each breakdown.
 - Changes per version: [CHANGELOG.md](CHANGELOG.md).
 
 ## Self-test

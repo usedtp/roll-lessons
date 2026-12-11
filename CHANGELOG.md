@@ -3,6 +3,14 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.13.0
+
+- Faster chat: "Open breakdowns by default" is now off, so a panel is built only when it is opened. Users who set it themselves keep their choice (review RL-3).
+- A rule gap in a panel is logged once per rule and reason, not once per message on every chat render (review RL-3).
+- Roll log: a failed write is retried with longer waits (30 s, doubling, up to 30 minutes) and logs one error, not one every 30 seconds. At most 5,000 entries wait in memory. What is waiting is written when the page closes. Reading the log runs 8 files at a time, and `api.review({ since: "YYYY-MM-DD" })` skips older days without listing them (review RL-12).
+- The module zip no longer ships the qa/ folder; the test bench and log review script stay in the GitHub repository as developer tools (review RL-8).
+- Test bench: deletes only its own messages (a player's message posted during a run is kept), marks its rolls QA in the roll log, and the review skips them. USER-GUIDE now says what its "log" phase does (review RL-8).
+
 ## 1.12.1
 
 Rule text checked against the 2024 SRD content in dnd5e 6.0.6.

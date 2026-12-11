@@ -39,7 +39,7 @@ Open Game Settings, Configure Settings, Roll Lessons.
 | Enable Roll Lessons | World | On | Turns breakdowns on or off. Only rolls made after enabling carry a breakdown. |
 | Who sees the breakdown | World | Everyone | Everyone, or GM only. GM only hides the panel; the breakdown is still stored in each roll's data. |
 | Detail level | Each user | Beginner | Beginner shows rule text. Advanced shows labels and values only. |
-| Open breakdowns by default | Each user | On | Shows each panel open under its roll. |
+| Open breakdowns by default | Each user | Off | Shows each panel open under its roll. Off builds a panel only when it is opened, which keeps long chat logs fast. |
 | Custom rule text (JSON) | World | Empty | Overrides wording. Applies on save, also to old messages. |
 | Roll log | World, GM only | On | Saves every roll's breakdown to `Data/roll-lessons-logs/YYYY-MM-DD/`, a new file every 30 seconds while rolls are made, written by the GM's browser. |
 | Hide damage that can only be 0 | World | On | Hides damage rolls with no dice and no bonus (for example True Strike's extra Radiant damage below level 5) from chat cards and breakdowns. The roll is kept in the data. |
@@ -154,13 +154,13 @@ Panel rows Roll Lessons could not explain, and errors inside Roll Lessons, are l
 
 ## Roll log
 
-The roll log is the dataset of every roll's breakdown. The GM's browser writes it to `Data/roll-lessons-logs/`. Each day has its own folder; each file holds the rolls of up to 30 seconds. Reports are not in it (see Reports). There is no limit per day. Files from version 1.4.0 and earlier (`YYYY-MM-DD.json`) stay readable. Only the GM's browser writes, so the log only records rolls while a GM is logged in.
+The roll log is the dataset of every roll's breakdown. The GM's browser writes it to `Data/roll-lessons-logs/`. Each day has its own folder; each file holds the rolls of up to 30 seconds. If a write fails, the GM's browser tries again with longer waits (up to 30 minutes) and logs one error; what is waiting is written when the page closes. Nothing is deleted automatically: remove old day folders from the Data folder by hand. Reports are not in it (see Reports). There is no limit per day. Files from version 1.4.0 and earlier (`YYYY-MM-DD.json`) stay readable. Only the GM's browser writes, so the log only records rolls while a GM is logged in.
 
-`qa/roll-lessons-review.js` reads every roll log file and lists the rolls the module flagged itself (numbers matched without a dnd5e label, unaccounted totals, effects with no rule sentence, timing warnings), plus reports and panel issues saved in the roll log before 1.6.0. To run it, log in as a GM, press F12, open the Console, paste the whole file and press Enter.
+`qa/roll-lessons-review.js` (in the GitHub repository, not in the module zip) reads every roll log file and lists the rolls the module flagged itself (numbers matched without a dnd5e label, unaccounted totals, effects with no rule sentence, timing warnings), plus reports and panel issues saved in the roll log before 1.6.0. To run it, log in as a GM, press F12, open the Console, paste the whole file and press Enter.
 
 ## QA test
 
-`qa/roll-lessons-bench.js` is the full bench. It creates a "Roll Lessons QA" actor folder, QA NPCs and a "Roll Lessons QA" scene (once), rolls every weapon and spell from your compendiums against QA targets, checks each breakdown against the Player's Handbook, and deletes its whispered test messages at the end. Its "effects" phase adds and removes test effects on the QA NPCs (a Mind Sliver penalty, a formula skill bonus, Bless and Poisoned) to check sources, rule sentences, durations and timing warnings, and its "log" phase sends one test report and marks it "won't fix".
+`qa/roll-lessons-bench.js` is the full bench, a developer tool that is not in the module zip: copy it from the GitHub repository and run it in a test world, not a live game. It creates a "Roll Lessons QA" actor folder, QA NPCs and a "Roll Lessons QA" scene (once, kept for the next run; delete them by hand when done), rolls every weapon and spell from your compendiums against QA targets, checks each breakdown against the Player's Handbook, and deletes only its own whispered test messages at the end. Its rolls are marked QA in the roll log, and the review skips them. Its "effects" phase adds and removes test effects on the QA NPCs (a Mind Sliver penalty, a formula skill bonus, Bless and Poisoned) to check sources, rule sentences, durations and timing warnings, and its "log" phase checks that its rolls were written to the roll log.
 
 The live self-test (run by usedtp Logger after each update) checks every roll type on test actors it makes and removes. See README.md, Self-test.
 

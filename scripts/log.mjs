@@ -7,12 +7,18 @@ import { log } from "./diag.mjs";
  * so nothing is re-read or capped. Daily files from 1.4.0 and earlier (YYYY-MM-DD.json) are still read.
  * Write failures go to usedtp Logger. Reports and panel issues go to usedtp Logger, not to this log.
  * Browsers cannot delete files through Foundry, so old logs are removed by hand from the Data folder.
+ * 1.13.0: a failed write is retried with longer waits (one error per run of failures), the queue is capped,
+ * the queue is written when the page closes, and reads run 8 at a time and can skip days before `since`.
  */
 
 export const LOG_DIR = "roll-lessons-logs";
 const FLUSH_MS = 30000;
+const MAX_BACKOFF_MS = 30 * 60000;
+const MAX_QUEUE = 5000;
+const READ_PARALLEL = 8;
 let queue = [];
 let timer = null;
+let failures = 0;
 const madeDirs = new Set();
 let seq = 0;
 
@@ -68,6 +74,7 @@ function summarize(message) {
       versions: versions()
     };
     if (L.r) entry.reasons = L.r;
+    if (message.flags?.[MODULE_ID]?.qa) entry.qa = true;
     entries.push(entry);
   });
   return entries;
@@ -75,7 +82,17 @@ function summarize(message) {
 
 function enqueue(entries) {
   queue.push(...entries);
-  timer ??= setTimeout(flushLog, FLUSH_MS);
+  // A log that cannot be written keeps only the newest entries, so memory stays bounded.
+  if (queue.length > MAX_QUEUE) queue.splice(0, queue.length - MAX_QUEUE);
+  timer ??= setTimeout(flushLog, failures ? retryDelay() : FLUSH_MS);
+}
+
+/** 30 s, doubling after each failed write in a row, up to 30 minutes. */
+const retryDelay = () => Math.min(FLUSH_MS * 2 ** failures, MAX_BACKOFF_MS);
+
+/** Write what is queued when the page closes. Best effort: the browser may close before the upload ends. */
+export function flushOnUnload() {
+  globalThis.window?.addEventListener?.("beforeunload", () => { if (queue.length) flushLog(); });
 }
 
 export function logMessage(message) {
@@ -117,11 +134,16 @@ export async function flushLog() {
   try {
     const res = await upload(dir, name, pending);
     if (res === false) throw new Error("upload refused");
+    if (failures) log().info("roll log write works again", { after: failures });
+    failures = 0;
     return pending.length;
   } catch (err) {
-    log().error("roll log write failed", err, { dir, name, entries: pending.length });
+    failures++;
+    // One error per run of failures, not one every retry.
+    if (failures === 1) log().error("roll log write failed; retrying with longer waits", err, { dir, name, entries: pending.length });
     queue = pending.concat(queue);
-    timer ??= setTimeout(flushLog, FLUSH_MS);
+    if (queue.length > MAX_QUEUE) queue.splice(0, queue.length - MAX_QUEUE);
+    timer ??= setTimeout(flushLog, retryDelay());
     return 0;
   }
 }
@@ -132,15 +154,31 @@ async function browse(path) {
   try { return await FP().browse("data", path); } catch (err) { return { files: [], dirs: [] }; }
 }
 
-/** Every log file: daily files from older versions and batch files. */
-export async function listLogFiles() {
+/** Day of a root entry: a day folder "…/2026-12-01" or an old daily file "…/2026-12-01.json". */
+const dayOf = path => /(\d{4}-\d{2}-\d{2})(?:\.json)?$/.exec(String(path))?.[1];
+
+/**
+ * Every log file: daily files from older versions and batch files. With `since` (YYYY-MM-DD), day folders
+ * and daily files from before that day are skipped without being listed.
+ */
+export async function listLogFiles({ since } = {}) {
+  const keep = path => !since || (dayOf(path) ?? "9999") >= since;
   const root = await browse(LOG_DIR);
-  const files = (root.files ?? []).filter(f => f.endsWith(".json"));
-  for (const d of root.dirs ?? []) {
-    const sub = await browse(d);
-    files.push(...(sub.files ?? []).filter(f => f.endsWith(".json")));
+  const files = (root.files ?? []).filter(f => f.endsWith(".json") && keep(f));
+  const dirs = (root.dirs ?? []).filter(keep);
+  for (const subs of await mapLimit(dirs, READ_PARALLEL, d => browse(d))) {
+    files.push(...(subs.files ?? []).filter(f => f.endsWith(".json")));
   }
   return files.sort();
+}
+
+/** fn over every item, at most `limit` at a time; results in input order. */
+async function mapLimit(items, limit, fn) {
+  const out = new Array(items.length);
+  let next = 0;
+  const worker = async () => { while (next < items.length) { const i = next++; out[i] = await fn(items[i]); } };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return out;
 }
 
 async function readJSON(path) {
@@ -150,11 +188,13 @@ async function readJSON(path) {
   } catch (err) { return null; }
 }
 
-/** All log entries, oldest first. Each entry gets `_file`. */
-export async function readAllLogs({ onlyReports = false } = {}) {
+/** All log entries, oldest first. Each entry gets `_file`. `since` (YYYY-MM-DD) skips older days. */
+export async function readAllLogs({ onlyReports = false, since } = {}) {
   const out = [];
-  for (const path of await listLogFiles()) {
-    const list = await readJSON(path);
+  const paths = await listLogFiles({ since });
+  const lists = await mapLimit(paths, READ_PARALLEL, readJSON);
+  for (const [i, path] of paths.entries()) {
+    const list = lists[i];
     if (!Array.isArray(list)) continue;
     for (const e of list) if (!onlyReports || e?.type === "report") out.push({ ...e, _file: path });
   }

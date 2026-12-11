@@ -2,7 +2,10 @@
  * Roll Lessons test bench. Run as a GM through the browser.
  * Builds (once) the "Roll Lessons QA" folder, NPCs and scene, then rolls every weapon and spell
  * against QA targets and checks every breakdown against the 2024 Player's Handbook rules.
- * Test chat messages are whispered to GMs and deleted at the end of the run.
+ * Developer tool, not shipped in the module zip: paste it from the GitHub repository. Run it in a test world.
+ * Test chat messages are whispered to GMs, marked as QA (the roll log tags them qa, review skips them) and
+ * deleted at the end of the run. Only this run's own messages are deleted.
+ * It keeps the "Roll Lessons QA" actor folder, NPCs and scene for the next run; delete them by hand when done.
  *
  * Options (set before running): window.__rlBench = { phases: ["setup","weapons","spells","effects","ui","log"],
  *   spellLimit: Infinity, weaponLimit: Infinity, keepMessages: false }
@@ -15,11 +18,13 @@
   const D = { configure: false };
   const PRIVATE = CONST.DICE_ROLL_MODES?.PRIVATE ?? "gmroll";
   const gmIds = game.users.filter(u => u.isGM).map(u => u.id);
-  const msg = () => ({ create: true, rollMode: PRIVATE, data: { whisper: gmIds } });
+  const msg = () => ({ create: true, rollMode: PRIVATE, data: { whisper: gmIds, flags: { [MOD]: { qa: true } } } });
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const results = [];
   const created = new Set();
-  const hook = Hooks.on("createChatMessage", m => created.add(m.id));
+  // Only messages this run made: by this user, marked QA or spoken by a QA actor. A player's message is never collected.
+  const ours = m => m.author?.id === game.user.id && (m.flags?.[MOD]?.qa || game.actors.get(m.speaker?.actor)?.folder?.name === QA);
+  const hook = Hooks.on("createChatMessage", m => { if (ours(m)) created.add(m.id); });
   const startedAt = Date.now();
   const abilityLabel = id => CONFIG.DND5E.abilities[id]?.label ?? id;
   const record = (area, name, issues, extra = {}) => results.push({ area, name, status: issues.length ? "failed" : "passed", why: issues.join("; "), ...extra });

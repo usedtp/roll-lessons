@@ -32,7 +32,7 @@ export function rollFlags(e) {
 }
 
 /**
- * @param {object[]} entries  log entries (any mix of rolls, reports and panel issues)
+ * @param {object[]} entries  log entries (any mix of rolls, reports and panel issues). Entries marked qa (test bench rolls) are skipped.
  */
 export function review(entries) {
   const seen = new Set();
@@ -47,7 +47,7 @@ export function review(entries) {
       seen.add(id);
       reports.push({ ...e, id, cause: causeOf(e) });
     } else if (e?.type === "panel-issue") issues.push(e);
-    else if (e && !e.type) {
+    else if (e && !e.type && !e.qa) {
       rolls++;
       const why = rollFlags(e);
       if (why.length) flags.push({ t: e.t, message: e.message, kind: e.kind, formula: e.formula, total: e.total, why });
