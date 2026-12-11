@@ -3,6 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.11.1
+
+- Fixed (security): the GM's browser no longer trusts the effect list a roll message carries. Before marking a one-roll effect as used, or offering a "Turn on" button in Table Check, it checks that the effect sits on the message's speaker (or an item the speaker carries), that the message's author owns that speaker, and, for "used", that the effect's own text says it applies to the next roll. The button and its text use the effect's real name. A player could before make the GM's browser flag any effect in the world, or show a "Turn on" button for an effect other than the one named (review RL-1).
+
 ## 1.11.0
 
 - True Strike reminder: no reminder for a weapon the cantrip cannot use (not proficient, or worth less than 1 CP). A simple or martial weapon with no price set still counts.
