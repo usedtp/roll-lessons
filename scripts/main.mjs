@@ -1,28 +1,14 @@
 import { MODULE_ID, cfg, registerSettings, refreshSettings } from "./settings.mjs";
 import { RuleBook } from "./rules.mjs";
-import { buildLessons, addReasons, kindFromHookNames, restoreParts, repairParts } from "./breakdown.mjs";
-import { injectPanels, onRulesLoaded } from "./render.mjs";
-import { logMessage, flushLog, flushOnUnload, LOG_DIR, isWriter, readAllLogs, listLogFiles } from "./log.mjs";
-import { markUsed } from "./effects.mjs";
-import { watchOff } from "./offeffects.mjs";
-import { review } from "./review.mjs";
+import { flushOnUnload } from "./log.mjs";
 import { log } from "./diag.mjs";
 import { suite } from "./selftest.mjs";
+import { registerAll, makeApi } from "./wire.mjs";
 
 Hooks.once("init", () => {
   registerSettings(() => RuleBook.load());
-  Hooks.on("dnd5e.postBuildRollConfig", onPostBuildRollConfig);
-  Hooks.on("dnd5e.postRollConfiguration", onPostRollConfiguration);
-  Hooks.on("dnd5e.preConfigureInitiative", onPreConfigureInitiative);
-  Hooks.on("dnd5e.renderChatMessage", injectPanels);
-  Hooks.on("createChatMessage", logMessage);
-  Hooks.on("createChatMessage", message => { if (cfg.enabled) markUsed(message, isWriter); });
-  Hooks.on("createChatMessage", message => { if (message.isRoll) watchOff(message); });
-  Hooks.on(`${MODULE_ID}.rulesLoaded`, onRulesLoaded);
-  game.modules.get(MODULE_ID).api = {
-    flushLog, LOG_DIR, listLogFiles, readAllLogs,
-    review: async ({ since } = {}) => review(await readAllLogs({ since }))
-  };
+  registerAll();
+  game.modules.get(MODULE_ID).api = makeApi();
   flushOnUnload();
 });
 
@@ -42,62 +28,3 @@ Hooks.once("ready", () => {
     (game.modules.get("usedtp-logger")?.api ?? globalThis.UsedtpLogger)?.selfTest?.register(MODULE_ID, suite, { title: "Roll Lessons" });
   } catch (err) { log().error("self-test register", err); }
 });
-
-/** Labelled roll parts per roll process, so rebuilt configs keep their sources. Garbage collected with the process. */
-const labelledParts = new WeakMap();
-
-function kindOf(config, roll) {
-  const kind = kindFromHookNames(config?.hookNames);
-  if (kind !== "generic" || !roll) return kind;
-  const name = roll.constructor?.name;
-  return name === "DamageRoll" ? "damage" : name === "D20Roll" ? "d20" : kind;
-}
-
-/**
- * Each roll config is final here, with or without the roll dialog. The stamp rides into the roll
- * through config.options. Fires once per hook name, so only the generic "" pass is used.
- */
-function onPostBuildRollConfig(process, rc, index = 0) {
-  if (!cfg.enabled || !rc) return;
-  try {
-    // Remember the labelled parts from the first build of this roll, keyed by the process config.
-    let byIndex = labelledParts.get(process);
-    if (!byIndex) labelledParts.set(process, (byIndex = new Map()));
-    // Rejoin parts another module split inside brackets (Automated Conditions 5e splits on every "+").
-    const parts = repairParts(rc.parts ?? []);
-    if (parts.some(p => String(p).includes("@"))) byIndex.set(index, [...parts]);
-    const effective = { ...rc, parts: restoreParts(byIndex.get(index), parts, rc.data) };
-    rc.options ??= {};
-    rc.options.rollLessons = buildLessons(process, effective, kindOf(process));
-  } catch (err) {
-    log().error("postBuildRollConfig failed", err);
-  }
-}
-
-/** Rolls exist and advantage is decided. Add reasons, or build everything if the build hook was missed. */
-function onPostRollConfiguration(rolls, config) {
-  if (!cfg.enabled || !rolls?.length) return;
-  rolls.forEach((roll, i) => {
-    try {
-      const rc = config.rolls?.[i] ?? {};
-      let L = roll.options.rollLessons;
-      if (L?.v !== 2) L = roll.options.rollLessons = buildLessons(config, rc, kindOf(config, roll));
-      addReasons(L, config, rc, roll);
-    } catch (err) {
-      log().error("postRollConfiguration failed", err);
-    }
-  });
-}
-
-/** Initiative rolled from the combat tracker. */
-function onPreConfigureInitiative(actor, rollConfig) {
-  if (!cfg.enabled || !rollConfig) return;
-  try {
-    rollConfig.options ??= {};
-    const config = { subject: actor, hookNames: ["initiative"] };
-    const L = buildLessons(config, rollConfig, "initiative");
-    rollConfig.options.rollLessons = addReasons(L, config, rollConfig, { options: rollConfig.options });
-  } catch (err) {
-    log().error("preConfigureInitiative failed", err);
-  }
-}

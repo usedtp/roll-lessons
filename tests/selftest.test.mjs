@@ -21,3 +21,10 @@ test("every roll in the self-test passes the no-message config", () => {
     assert.match(m[0], /,\s*D,\s*M\)$/, `roll without create: false: ${m[0]}`);
   }
 });
+
+test("self-test runs in features and has a dry-run entry", () => {
+  assert.match(src, /export async function dryRunSetup\(/);
+  const ids = [...src.matchAll(/t\.feature\("([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(ids, ["rules", "checks", "saves", "attacks", "spells", "true-strike", "hooks"]);
+  assert.doesNotMatch(src, /t\.waitFor\(/, "waitFor is deprecated in usedtp Logger; use t.until");
+});

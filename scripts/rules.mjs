@@ -30,7 +30,8 @@ export class RuleBook {
 
   static async #load() {
     const version = game.modules?.get(MODULE_ID)?.version ?? "0";
-    const url = `${foundry.utils.getRoute(`modules/${MODULE_ID}/data/rules.json`)}?v=${encodeURIComponent(version)}`;
+    // Relative to this file, so a dry run's branch copy reads its own rules.json, not the installed one.
+    const url = `${new URL("../data/rules.json", import.meta.url).href}?v=${encodeURIComponent(version)}`;
     this.status = { state: "loading", error: null, count: Object.keys(this.data).length, url };
     let base = null;
     let error = null;
