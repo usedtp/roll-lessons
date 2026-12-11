@@ -4,8 +4,6 @@ import assert from "node:assert/strict";
 import { setup } from "./helpers/env.mjs";
 
 const env = setup();
-const registered = [];
-game.modules.get("usedtp-logger").api.selfTest = { register: (id, suite, opts) => registered.push({ id, suite, opts }) };
 await import("../scripts/main.mjs");
 
 const hookNames = () => [...env.hooks.values()].map(h => h.name);
@@ -28,7 +26,7 @@ test("setup loads the rules and ready registers the self-test", async () => {
   Hooks.callAll("setup");
   assert.equal(await RuleBook.ready, true);
   Hooks.callAll("ready");
-  assert.equal(registered.length, 1);
-  assert.equal(registered[0].id, "roll-lessons");
-  assert.equal(typeof registered[0].suite, "function");
+  assert.equal(env.selfTests.length, 1);
+  assert.equal(env.selfTests[0].moduleId, "roll-lessons");
+  assert.equal(typeof env.selfTests[0].fn, "function");
 });
