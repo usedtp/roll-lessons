@@ -8,6 +8,7 @@ One line each: what happens, what to do, date, how checked. Shared usedtp facts 
 - tests/roll-lessons.test.mjs is the old hand-rolled suite (its own globals, 117 checks) run as one node:test test; a failure lists every failed check. New tests go in their own files on tests/helpers/env.mjs. (2026-12-11)
 - The kit's logger stub is `game.modules.get("usedtp-logger").api`; main.mjs reads that before `globalThis.UsedtpLogger`, so a test stubs `selfTest` there. (2026-12-11, load.test.mjs failed until changed)
 - `onRulesLoaded` (render.mjs) reads `document`, so loading rules in Node needs a `document` stub. (2026-12-11, load.test.mjs)
+- render.mjs called `canSeeChallenge` without importing it, so the panel threw for a non-attack roll with a target number and no save note. The golden test never reached that branch. usedtp-logger's no-undef lint (bd31fd3) found it; tests/render.test.mjs covers it. (2026-12-11, render.test.mjs failed until fixed)
 - The shared CI checks only scripts/ and tests/; qa/ is not syntax-checked or linted. (2026-12-11, read check.yml at 69d9ec2)
 
 ## GM-side trust (1.11.1)

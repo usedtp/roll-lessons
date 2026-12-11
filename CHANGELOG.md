@@ -3,6 +3,10 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.15.2
+
+- Fixed: a roll with a target number that no save or attack note explains (for example a damage roll with a DC) made the panel fail with "canSeeChallenge is not defined". render.mjs now imports it. Found by the new no-undef lint.
+
 ## 1.15.1
 
 - Internal: the roll log review reads roll entries only. The old report and panel-issue grouping, kept for logs written before 1.6.0, is gone; such entries are still skipped. `readAllLogs` loses its `onlyReports` option. The developer script qa/roll-lessons-review.js needs Roll Lessons 1.15.1 or newer (review RL-14).

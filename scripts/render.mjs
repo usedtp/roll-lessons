@@ -6,6 +6,7 @@ import { reportBar } from "./report.mjs";
 import { signed } from "./util.mjs";
 import { t, missingRule, el, row, fmtV, fixLine, exLines, reasonLine, note, expandCtx } from "./panel/parts.mjs";
 import { saveSource, saveNotes } from "./panel/save.mjs";
+import { canSeeChallenge } from "./visibility.mjs";
 import { attackNotes, trueStrikeRow } from "./panel/attack.mjs";
 import { defenseNotes } from "./panel/defense.mjs";
 import { masteryNote } from "./panel/mastery.mjs";
