@@ -2,6 +2,7 @@ import { MODULE_ID } from "./settings.mjs";
 import { RuleBook } from "./rules.mjs";
 import { resolve, describeFormula, plainText, pickSentence, nameTheCaster, conditionClauses, NEXT_ROLL } from "./text.mjs";
 import { trustedEffect, actorOf } from "./trust.mjs";
+import { docFrom } from "./util.mjs";
 
 /*
  * Effect attribution: which active effects, rules and sheet settings put a bonus or penalty into a roll,
@@ -116,11 +117,6 @@ export function contributors({ actor, item, kind, x = {}, data = {}, actionType 
     if (raw && !/^0+$/.test(raw)) out.push({ raw, value: resolve(raw, data), sheet: f });
   }
   return out;
-}
-
-function docFrom(uuid) {
-  if (!uuid) return null;
-  try { return fromUuidSync(uuid, { strict: false }) ?? null; } catch (err) { return null; }
 }
 
 function sameActor(a, b) {

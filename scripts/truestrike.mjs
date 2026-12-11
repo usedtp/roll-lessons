@@ -8,6 +8,7 @@
  */
 import { cfg } from "./settings.mjs";
 import { log } from "./diag.mjs";
+import { signed } from "./util.mjs";
 
 const IDENTIFIER = "true-strike";
 const EXTRA_ATTACK = new Set(["extra-attack", "two-extra-attacks", "three-extra-attacks"]);
@@ -15,7 +16,6 @@ const EXTRA_ATTACK = new Set(["extra-attack", "two-extra-attacks", "three-extra-
 const PACT_EXTRA_ATTACK = new Set(["thirsting-blade", "devouring-blade"]);
 
 const identifierOf = item => item?.system?.identifier || item?.identifier;
-const signed = n => (n >= 0 ? `+${n}` : `${n}`);
 const label = id => CONFIG.DND5E?.abilities?.[id]?.label ?? id;
 
 /** The item an enchantment came from: the part of its origin activity UUID before ".Activity.". */

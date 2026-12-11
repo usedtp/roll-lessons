@@ -5,10 +5,7 @@
  * must own that speaker.
  */
 
-function docFrom(uuid) {
-  if (!uuid) return null;
-  try { return fromUuidSync(uuid, { strict: false }) ?? null; } catch (err) { return null; }
-}
+import { docFrom } from "./util.mjs";
 
 const sameDoc = (a, b) => !!a && !!b && (a === b || (!!a.uuid && a.uuid === b.uuid));
 

@@ -1,0 +1,918 @@
+## attack hit with modifiers | beginner | p1
+12
+d20 roll
+Rolled: 12. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++4
+Strength modifier
+An attack roll adds the modifier of the ability the attack uses. The Strength modifier here is +4.
++3
+Proficiency bonus
+Proficient creatures add their proficiency bonus.
+-7
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Weapon Mastery: Sap
+If you hit a creature with this weapon, that creature has Disadvantage on its next attack roll before the start of your next turn.
+Granted by: Weapon Mastery.
+Outcome
+Ogre: Hit. 19 meets AC 15.
+19
+Total
+
+## attack miss, advantage | beginner | p1
+7
+d20 roll
+Kept: 7. Dropped: 3. Roll two d20 and use the higher. A roll can't be affected by more than one Advantage, and Advantage and Disadvantage on the same roll cancel each other.
+Advantage: Why
+Hidden
++3
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+-3
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Outcome
+Ogre: Miss. 10 is below AC 15.
+Hero: Miss. 10 is below AC 18.
+10
+Total
+
+## attack crit 20 | beginner | p1
+20
+d20 roll
+Rolled: 20. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++5
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+-5
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Critical hit
+On a Critical Hit, roll the attack's damage dice twice and add them together, then add modifiers as normal. Extra damage dice, such as Sneak Attack, are also rolled twice.
+Outcome
+Ogre: Critical Hit (natural 20). Hits regardless of AC.
+25
+Total
+
+## attack crit 19 | beginner | p1
+19
+d20 roll
+Rolled: 19. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++5
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+-5
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Active traits
+Critical range: A natural 19 or higher on the d20 is a critical hit. The default is a natural 20.
+Critical hit
+On a Critical Hit, roll the attack's damage dice twice and add them together, then add modifiers as normal. Extra damage dice, such as Sneak Attack, are also rolled twice.
+Outcome
+Ogre: Critical Hit (natural 19, inside this attack's critical range). dnd5e counts every Critical Hit as a hit, whatever the AC.
+24
+Total
+
+## attack fumble | beginner | p1
+1
+d20 roll
+Rolled: 1. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++5
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+-5
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Natural 1
+A natural 1 on the d20 of an attack roll misses, regardless of modifiers or the target's AC.
+Outcome
+Ogre: Miss (natural 1). Misses regardless of AC.
+6
+Total
+
+## attack no target | beginner | p1
+10
+d20 roll
+Rolled: 10. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++4
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+-4
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Outcome
+Warning: no target was selected, so this attack can't be compared to an Armor Class and Hit or Miss can't be shown.
+How to fix: before rolling, target the creature: hover over its token and press T. Then roll the attack again.
+14
+Total
+
+## damage resisted and immune | beginner | p1
+9
+Rule text missing: 2d6 rolled 4, 5
+Roll Lessons has no rule text for "dice.base". This is a Roll Lessons gap; it is recorded in the roll log.
++2
+Ability modifier
+Damage adds the same ability modifier as the attack roll.
+-2
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+11
+Total
+
+## save with activity | beginner | p1
+10
+d20 roll
+Rolled: 10. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++2
+dex modifier
+A saving throw adds the modifier of the ability it is named for.
+-2
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Save against Burning Hands
+Burning Hands calls for a dex saving throw, so this roll adds the dex modifier. The spell or ability always names which ability resists it.
+A saving throw is a d20 roll to resist a threat such as a spell. The Difficulty Class (DC) is the number to reach: a total equal to or higher than the DC succeeds.
+DC 15, set on Burning Hands.
+Failed: 12 is below DC 15. Burning Hands takes effect on Hero.
+12
+Total
+
+## save success with activity | beginner | p1
+15
+d20 roll
+Rolled: 15. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++2
+dex modifier
+A saving throw adds the modifier of the ability it is named for.
+-2
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Save against Burning Hands
+Burning Hands calls for a dex saving throw, so this roll adds the dex modifier. The spell or ability always names which ability resists it.
+A saving throw is a d20 roll to resist a threat such as a spell. The Difficulty Class (DC) is the number to reach: a total equal to or higher than the DC succeeds.
+DC 15, set on Burning Hands.
+Succeeded: 17 meets or beats DC 15. Hero resists Burning Hands: its effect on a failed save does not happen.
+17
+Total
+
+## check against activity | beginner | p1
+15
+d20 roll
+Rolled: 15. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++2
+Rule text missing
+Roll Lessons has no rule text for "mod.check". This is a Roll Lessons gap; it is recorded in the roll log.
+-2
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Save against Burning Hands
+DC 15, set on Burning Hands.
+Succeeded: 17 meets or beats DC 15.
+17
+Total
+
+## check plain DC | beginner | p1
+7
+d20 roll
+Rolled: 7. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++2
+Rule text missing
+Roll Lessons has no rule text for "mod.check". This is a Roll Lessons gap; it is recorded in the roll log.
+-2
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Target number
+Failed: 9 is below DC 12.
+9
+Total
+
+## save hidden | beginner | p1
+10
+d20 roll
+Rolled: 10. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
+Save against Burning Hands
+Burning Hands calls for a dex saving throw, so this roll adds the dex modifier. The spell or ability always names which ability resists it.
+A saving throw is a d20 roll to resist a threat such as a spell. The Difficulty Class (DC) is the number to reach: a total equal to or higher than the DC succeeds.
+12
+Total
+
+## mastery without feature | beginner | p1
+12
+d20 roll
+Rolled: 12. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++4
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+-4
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Weapon Mastery: Topple
+If you hit a creature with this weapon, you can force the creature to make a Constitution saving throw (DC 8 plus the ability modifier used to make the attack roll and your Proficiency Bonus). On a failed save, the creature has the Prone condition.
+Warning: Mage has no Weapon Mastery feature or Weapon Master feat, so this mastery comes from the character sheet's setting, not from a feature. In the 2024 Player's Handbook, Weapon Mastery is a level 1 feature of Barbarians, Fighters, Paladins, Rangers and Rogues, and the Weapon Master feat (level 4+) grants it.
+How to fix: on Mage's sheet, remove Burning Hands from Weapon Mastery in the weapon proficiency settings, unless a feature you haven't added grants it.
+Outcome
+Ogre: Hit. 16 meets AC 15.
+16
+Total
+
+## effect rows and off effects | beginner | p1
+10
+d20 roll
+Rolled: 10. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++2
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+3
+Rule text missing: 1d4 rolled 3
+Roll Lessons has no rule text for "effect". This is a Roll Lessons gap; it is recorded in the roll log.
+You add 1d4. Duration: 1 minute.
+Warning: Bless applies to one roll only. This roll uses it up, so remove the effect now.
+How to fix: on Hero's sheet, open Effects and delete Bless now.
+-2
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Not applied
+ROLLLESSONS.panel.off_disabled
+ROLLLESSONS.fix.off_disabled
+Outcome
+Ogre: Hit. 15 meets AC 15.
+15
+Total
+
+## attack hit with modifiers | beginner | gm
+12
+d20 roll
+Rolled: 12. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++4
+Strength modifier
+An attack roll adds the modifier of the ability the attack uses. The Strength modifier here is +4.
++3
+Proficiency bonus
+Proficient creatures add their proficiency bonus.
+-7
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Weapon Mastery: Sap
+If you hit a creature with this weapon, that creature has Disadvantage on its next attack roll before the start of your next turn.
+Granted by: Weapon Mastery.
+Outcome
+Ogre: Hit. 19 meets AC 15.
+19
+Total
+
+## attack miss, advantage | beginner | gm
+7
+d20 roll
+Kept: 7. Dropped: 3. Roll two d20 and use the higher. A roll can't be affected by more than one Advantage, and Advantage and Disadvantage on the same roll cancel each other.
+Advantage: Why
+Hidden
++3
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+-3
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Outcome
+Ogre: Miss. 10 is below AC 15.
+Hero: Miss. 10 is below AC 18.
+10
+Total
+
+## attack crit 20 | beginner | gm
+20
+d20 roll
+Rolled: 20. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++5
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+-5
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Critical hit
+On a Critical Hit, roll the attack's damage dice twice and add them together, then add modifiers as normal. Extra damage dice, such as Sneak Attack, are also rolled twice.
+Outcome
+Ogre: Critical Hit (natural 20). Hits regardless of AC.
+25
+Total
+
+## attack crit 19 | beginner | gm
+19
+d20 roll
+Rolled: 19. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++5
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+-5
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Active traits
+Critical range: A natural 19 or higher on the d20 is a critical hit. The default is a natural 20.
+Critical hit
+On a Critical Hit, roll the attack's damage dice twice and add them together, then add modifiers as normal. Extra damage dice, such as Sneak Attack, are also rolled twice.
+Outcome
+Ogre: Critical Hit (natural 19, inside this attack's critical range). dnd5e counts every Critical Hit as a hit, whatever the AC.
+24
+Total
+
+## attack fumble | beginner | gm
+1
+d20 roll
+Rolled: 1. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++5
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+-5
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Natural 1
+A natural 1 on the d20 of an attack roll misses, regardless of modifiers or the target's AC.
+Outcome
+Ogre: Miss (natural 1). Misses regardless of AC.
+6
+Total
+
+## attack no target | beginner | gm
+10
+d20 roll
+Rolled: 10. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++4
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+-4
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Outcome
+Warning: no target was selected, so this attack can't be compared to an Armor Class and Hit or Miss can't be shown.
+How to fix: before rolling, target the creature: hover over its token and press T. Then roll the attack again.
+14
+Total
+
+## damage resisted and immune | beginner | gm
+9
+Rule text missing: 2d6 rolled 4, 5
+Roll Lessons has no rule text for "dice.base". This is a Roll Lessons gap; it is recorded in the roll log.
++2
+Ability modifier
+Damage adds the same ability modifier as the attack roll.
+-2
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Target defenses
+Ogre: Resistance to Fire (Ogre): halved, rounded down. Takes 5.
+Imp: Immunity to Fire (Imp): no damage. Takes 0.
+Resistance halves damage of that type (round down). Vulnerability doubles it. Immunity means no damage of that type. These apply when the damage is applied to the target, not to the roll.
+11
+Total
+
+## save with activity | beginner | gm
+10
+d20 roll
+Rolled: 10. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++2
+dex modifier
+A saving throw adds the modifier of the ability it is named for.
+-2
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Save against Burning Hands
+Burning Hands calls for a dex saving throw, so this roll adds the dex modifier. The spell or ability always names which ability resists it.
+A saving throw is a d20 roll to resist a threat such as a spell. The Difficulty Class (DC) is the number to reach: a total equal to or higher than the DC succeeds.
+DC 15 = 8 + Mage's Intelligence modifier (+4) + Proficiency Bonus (+3).
+Failed: 12 is below DC 15. Burning Hands takes effect on Hero.
+12
+Total
+
+## save success with activity | beginner | gm
+15
+d20 roll
+Rolled: 15. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++2
+dex modifier
+A saving throw adds the modifier of the ability it is named for.
+-2
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Save against Burning Hands
+Burning Hands calls for a dex saving throw, so this roll adds the dex modifier. The spell or ability always names which ability resists it.
+A saving throw is a d20 roll to resist a threat such as a spell. The Difficulty Class (DC) is the number to reach: a total equal to or higher than the DC succeeds.
+DC 15 = 8 + Mage's Intelligence modifier (+4) + Proficiency Bonus (+3).
+Succeeded: 17 meets or beats DC 15. Hero resists Burning Hands: its effect on a failed save does not happen.
+17
+Total
+
+## check against activity | beginner | gm
+15
+d20 roll
+Rolled: 15. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++2
+Rule text missing
+Roll Lessons has no rule text for "mod.check". This is a Roll Lessons gap; it is recorded in the roll log.
+-2
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Save against Burning Hands
+DC 15 = 8 + Mage's Intelligence modifier (+4) + Proficiency Bonus (+3).
+Succeeded: 17 meets or beats DC 15.
+17
+Total
+
+## check plain DC | beginner | gm
+7
+d20 roll
+Rolled: 7. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++2
+Rule text missing
+Roll Lessons has no rule text for "mod.check". This is a Roll Lessons gap; it is recorded in the roll log.
+-2
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Target number
+Failed: 9 is below DC 12.
+9
+Total
+
+## save hidden | beginner | gm
+10
+d20 roll
+Rolled: 10. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
+Save against Burning Hands
+Burning Hands calls for a dex saving throw, so this roll adds the dex modifier. The spell or ability always names which ability resists it.
+A saving throw is a d20 roll to resist a threat such as a spell. The Difficulty Class (DC) is the number to reach: a total equal to or higher than the DC succeeds.
+DC 15 = 8 + Mage's Intelligence modifier (+4) + Proficiency Bonus (+3).
+Failed: 12 is below DC 15. Burning Hands takes effect on Hero.
+12
+Total
+
+## mastery without feature | beginner | gm
+12
+d20 roll
+Rolled: 12. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++4
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+-4
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Weapon Mastery: Topple
+If you hit a creature with this weapon, you can force the creature to make a Constitution saving throw (DC 8 plus the ability modifier used to make the attack roll and your Proficiency Bonus). On a failed save, the creature has the Prone condition.
+Warning: Mage has no Weapon Mastery feature or Weapon Master feat, so this mastery comes from the character sheet's setting, not from a feature. In the 2024 Player's Handbook, Weapon Mastery is a level 1 feature of Barbarians, Fighters, Paladins, Rangers and Rogues, and the Weapon Master feat (level 4+) grants it.
+How to fix: on Mage's sheet, remove Burning Hands from Weapon Mastery in the weapon proficiency settings, unless a feature you haven't added grants it.
+Outcome
+Ogre: Hit. 16 meets AC 15.
+16
+Total
+
+## effect rows and off effects | beginner | gm
+10
+d20 roll
+Rolled: 10. Roll one twenty-sided die and add every modifier listed below. Compare the total to the target number.
++2
+Ability modifier
+An attack roll adds the modifier of the ability the attack uses.
+3
+Rule text missing: 1d4 rolled 3
+Roll Lessons has no rule text for "effect". This is a Roll Lessons gap; it is recorded in the roll log.
+You add 1d4. Duration: 1 minute.
+Warning: Bless applies to one roll only. This roll uses it up, so remove the effect now.
+How to fix: on Hero's sheet, open Effects and delete Bless now.
+-2
+Added after the roll was set up
+This amount was added to the roll after its parts were set, so it has no rule source. It is recorded in the roll log for review.
+Not applied
+ROLLLESSONS.panel.off_disabled
+ROLLLESSONS.fix.off_disabled
+Outcome
+Ogre: Hit. 15 meets AC 15.
+15
+Total
+
+## attack hit with modifiers | advanced | p1
+12
+d20 roll
+Rolled: 12
++4
+Strength modifier
++3
+Proficiency bonus
+-7
+Added after the roll was set up
+Weapon Mastery: Sap
+If you hit a creature with this weapon, that creature has Disadvantage on its next attack roll before the start of your next turn.
+Granted by: Weapon Mastery.
+Outcome
+Ogre: Hit. 19 meets AC 15.
+19
+Total
+
+## attack miss, advantage | advanced | p1
+7
+d20 roll
+Kept: 7. Dropped: 3
+Advantage: Why
+Hidden
++3
+Ability modifier
+-3
+Added after the roll was set up
+Outcome
+Ogre: Miss. 10 is below AC 15.
+Hero: Miss. 10 is below AC 18.
+10
+Total
+
+## attack crit 20 | advanced | p1
+20
+d20 roll
+Rolled: 20
++5
+Ability modifier
+-5
+Added after the roll was set up
+Critical hit
+On a Critical Hit, roll the attack's damage dice twice and add them together, then add modifiers as normal. Extra damage dice, such as Sneak Attack, are also rolled twice.
+Outcome
+Ogre: Critical Hit (natural 20). Hits regardless of AC.
+25
+Total
+
+## attack crit 19 | advanced | p1
+19
+d20 roll
+Rolled: 19
++5
+Ability modifier
+-5
+Added after the roll was set up
+Active traits
+Critical range: A natural 19 or higher on the d20 is a critical hit. The default is a natural 20.
+Critical hit
+On a Critical Hit, roll the attack's damage dice twice and add them together, then add modifiers as normal. Extra damage dice, such as Sneak Attack, are also rolled twice.
+Outcome
+Ogre: Critical Hit (natural 19, inside this attack's critical range). dnd5e counts every Critical Hit as a hit, whatever the AC.
+24
+Total
+
+## attack fumble | advanced | p1
+1
+d20 roll
+Rolled: 1
++5
+Ability modifier
+-5
+Added after the roll was set up
+Natural 1
+A natural 1 on the d20 of an attack roll misses, regardless of modifiers or the target's AC.
+Outcome
+Ogre: Miss (natural 1). Misses regardless of AC.
+6
+Total
+
+## attack no target | advanced | p1
+10
+d20 roll
+Rolled: 10
++4
+Ability modifier
+-4
+Added after the roll was set up
+Outcome
+Warning: no target was selected, so this attack can't be compared to an Armor Class and Hit or Miss can't be shown.
+How to fix: before rolling, target the creature: hover over its token and press T. Then roll the attack again.
+14
+Total
+
+## damage resisted and immune | advanced | p1
+9
+Rule text missing: 2d6 rolled 4, 5
+Roll Lessons has no rule text for "dice.base". This is a Roll Lessons gap; it is recorded in the roll log.
++2
+Ability modifier
+-2
+Added after the roll was set up
+11
+Total
+
+## save with activity | advanced | p1
+10
+d20 roll
+Rolled: 10
++2
+dex modifier
+-2
+Added after the roll was set up
+Save against Burning Hands
+Burning Hands calls for a dex saving throw, so this roll adds the dex modifier. The spell or ability always names which ability resists it.
+DC 15, set on Burning Hands.
+Failed: 12 is below DC 15. Burning Hands takes effect on Hero.
+12
+Total
+
+## save success with activity | advanced | p1
+15
+d20 roll
+Rolled: 15
++2
+dex modifier
+-2
+Added after the roll was set up
+Save against Burning Hands
+Burning Hands calls for a dex saving throw, so this roll adds the dex modifier. The spell or ability always names which ability resists it.
+DC 15, set on Burning Hands.
+Succeeded: 17 meets or beats DC 15. Hero resists Burning Hands: its effect on a failed save does not happen.
+17
+Total
+
+## check against activity | advanced | p1
+15
+d20 roll
+Rolled: 15
++2
+Rule text missing
+Roll Lessons has no rule text for "mod.check". This is a Roll Lessons gap; it is recorded in the roll log.
+-2
+Added after the roll was set up
+Save against Burning Hands
+DC 15, set on Burning Hands.
+Succeeded: 17 meets or beats DC 15.
+17
+Total
+
+## check plain DC | advanced | p1
+7
+d20 roll
+Rolled: 7
++2
+Rule text missing
+Roll Lessons has no rule text for "mod.check". This is a Roll Lessons gap; it is recorded in the roll log.
+-2
+Added after the roll was set up
+Target number
+Failed: 9 is below DC 12.
+9
+Total
+
+## save hidden | advanced | p1
+10
+d20 roll
+Rolled: 10
+Save against Burning Hands
+Burning Hands calls for a dex saving throw, so this roll adds the dex modifier. The spell or ability always names which ability resists it.
+12
+Total
+
+## mastery without feature | advanced | p1
+12
+d20 roll
+Rolled: 12
++4
+Ability modifier
+-4
+Added after the roll was set up
+Weapon Mastery: Topple
+If you hit a creature with this weapon, you can force the creature to make a Constitution saving throw (DC 8 plus the ability modifier used to make the attack roll and your Proficiency Bonus). On a failed save, the creature has the Prone condition.
+Warning: Mage has no Weapon Mastery feature or Weapon Master feat, so this mastery comes from the character sheet's setting, not from a feature. In the 2024 Player's Handbook, Weapon Mastery is a level 1 feature of Barbarians, Fighters, Paladins, Rangers and Rogues, and the Weapon Master feat (level 4+) grants it.
+How to fix: on Mage's sheet, remove Burning Hands from Weapon Mastery in the weapon proficiency settings, unless a feature you haven't added grants it.
+Outcome
+Ogre: Hit. 16 meets AC 15.
+16
+Total
+
+## effect rows and off effects | advanced | p1
+10
+d20 roll
+Rolled: 10
++2
+Ability modifier
+3
+Rule text missing: 1d4 rolled 3
+Roll Lessons has no rule text for "effect". This is a Roll Lessons gap; it is recorded in the roll log.
+You add 1d4. Duration: 1 minute.
+Warning: Bless applies to one roll only. This roll uses it up, so remove the effect now.
+How to fix: on Hero's sheet, open Effects and delete Bless now.
+-2
+Added after the roll was set up
+Not applied
+ROLLLESSONS.panel.off_disabled
+ROLLLESSONS.fix.off_disabled
+Outcome
+Ogre: Hit. 15 meets AC 15.
+15
+Total
+
+## attack hit with modifiers | advanced | gm
+12
+d20 roll
+Rolled: 12
++4
+Strength modifier
++3
+Proficiency bonus
+-7
+Added after the roll was set up
+Weapon Mastery: Sap
+If you hit a creature with this weapon, that creature has Disadvantage on its next attack roll before the start of your next turn.
+Granted by: Weapon Mastery.
+Outcome
+Ogre: Hit. 19 meets AC 15.
+19
+Total
+
+## attack miss, advantage | advanced | gm
+7
+d20 roll
+Kept: 7. Dropped: 3
+Advantage: Why
+Hidden
++3
+Ability modifier
+-3
+Added after the roll was set up
+Outcome
+Ogre: Miss. 10 is below AC 15.
+Hero: Miss. 10 is below AC 18.
+10
+Total
+
+## attack crit 20 | advanced | gm
+20
+d20 roll
+Rolled: 20
++5
+Ability modifier
+-5
+Added after the roll was set up
+Critical hit
+On a Critical Hit, roll the attack's damage dice twice and add them together, then add modifiers as normal. Extra damage dice, such as Sneak Attack, are also rolled twice.
+Outcome
+Ogre: Critical Hit (natural 20). Hits regardless of AC.
+25
+Total
+
+## attack crit 19 | advanced | gm
+19
+d20 roll
+Rolled: 19
++5
+Ability modifier
+-5
+Added after the roll was set up
+Active traits
+Critical range: A natural 19 or higher on the d20 is a critical hit. The default is a natural 20.
+Critical hit
+On a Critical Hit, roll the attack's damage dice twice and add them together, then add modifiers as normal. Extra damage dice, such as Sneak Attack, are also rolled twice.
+Outcome
+Ogre: Critical Hit (natural 19, inside this attack's critical range). dnd5e counts every Critical Hit as a hit, whatever the AC.
+24
+Total
+
+## attack fumble | advanced | gm
+1
+d20 roll
+Rolled: 1
++5
+Ability modifier
+-5
+Added after the roll was set up
+Natural 1
+A natural 1 on the d20 of an attack roll misses, regardless of modifiers or the target's AC.
+Outcome
+Ogre: Miss (natural 1). Misses regardless of AC.
+6
+Total
+
+## attack no target | advanced | gm
+10
+d20 roll
+Rolled: 10
++4
+Ability modifier
+-4
+Added after the roll was set up
+Outcome
+Warning: no target was selected, so this attack can't be compared to an Armor Class and Hit or Miss can't be shown.
+How to fix: before rolling, target the creature: hover over its token and press T. Then roll the attack again.
+14
+Total
+
+## damage resisted and immune | advanced | gm
+9
+Rule text missing: 2d6 rolled 4, 5
+Roll Lessons has no rule text for "dice.base". This is a Roll Lessons gap; it is recorded in the roll log.
++2
+Ability modifier
+-2
+Added after the roll was set up
+Target defenses
+Ogre: Resistance to Fire (Ogre): halved, rounded down. Takes 5.
+Imp: Immunity to Fire (Imp): no damage. Takes 0.
+11
+Total
+
+## save with activity | advanced | gm
+10
+d20 roll
+Rolled: 10
++2
+dex modifier
+-2
+Added after the roll was set up
+Save against Burning Hands
+Burning Hands calls for a dex saving throw, so this roll adds the dex modifier. The spell or ability always names which ability resists it.
+DC 15 = 8 + Mage's Intelligence modifier (+4) + Proficiency Bonus (+3).
+Failed: 12 is below DC 15. Burning Hands takes effect on Hero.
+12
+Total
+
+## save success with activity | advanced | gm
+15
+d20 roll
+Rolled: 15
++2
+dex modifier
+-2
+Added after the roll was set up
+Save against Burning Hands
+Burning Hands calls for a dex saving throw, so this roll adds the dex modifier. The spell or ability always names which ability resists it.
+DC 15 = 8 + Mage's Intelligence modifier (+4) + Proficiency Bonus (+3).
+Succeeded: 17 meets or beats DC 15. Hero resists Burning Hands: its effect on a failed save does not happen.
+17
+Total
+
+## check against activity | advanced | gm
+15
+d20 roll
+Rolled: 15
++2
+Rule text missing
+Roll Lessons has no rule text for "mod.check". This is a Roll Lessons gap; it is recorded in the roll log.
+-2
+Added after the roll was set up
+Save against Burning Hands
+DC 15 = 8 + Mage's Intelligence modifier (+4) + Proficiency Bonus (+3).
+Succeeded: 17 meets or beats DC 15.
+17
+Total
+
+## check plain DC | advanced | gm
+7
+d20 roll
+Rolled: 7
++2
+Rule text missing
+Roll Lessons has no rule text for "mod.check". This is a Roll Lessons gap; it is recorded in the roll log.
+-2
+Added after the roll was set up
+Target number
+Failed: 9 is below DC 12.
+9
+Total
+
+## save hidden | advanced | gm
+10
+d20 roll
+Rolled: 10
+Save against Burning Hands
+Burning Hands calls for a dex saving throw, so this roll adds the dex modifier. The spell or ability always names which ability resists it.
+DC 15 = 8 + Mage's Intelligence modifier (+4) + Proficiency Bonus (+3).
+Failed: 12 is below DC 15. Burning Hands takes effect on Hero.
+12
+Total
+
+## mastery without feature | advanced | gm
+12
+d20 roll
+Rolled: 12
++4
+Ability modifier
+-4
+Added after the roll was set up
+Weapon Mastery: Topple
+If you hit a creature with this weapon, you can force the creature to make a Constitution saving throw (DC 8 plus the ability modifier used to make the attack roll and your Proficiency Bonus). On a failed save, the creature has the Prone condition.
+Warning: Mage has no Weapon Mastery feature or Weapon Master feat, so this mastery comes from the character sheet's setting, not from a feature. In the 2024 Player's Handbook, Weapon Mastery is a level 1 feature of Barbarians, Fighters, Paladins, Rangers and Rogues, and the Weapon Master feat (level 4+) grants it.
+How to fix: on Mage's sheet, remove Burning Hands from Weapon Mastery in the weapon proficiency settings, unless a feature you haven't added grants it.
+Outcome
+Ogre: Hit. 16 meets AC 15.
+16
+Total
+
+## effect rows and off effects | advanced | gm
+10
+d20 roll
+Rolled: 10
++2
+Ability modifier
+3
+Rule text missing: 1d4 rolled 3
+Roll Lessons has no rule text for "effect". This is a Roll Lessons gap; it is recorded in the roll log.
+You add 1d4. Duration: 1 minute.
+Warning: Bless applies to one roll only. This roll uses it up, so remove the effect now.
+How to fix: on Hero's sheet, open Effects and delete Bless now.
+-2
+Added after the roll was set up
+Not applied
+ROLLLESSONS.panel.off_disabled
+ROLLLESSONS.fix.off_disabled
+Outcome
+Ogre: Hit. 15 meets AC 15.
+15
+Total
