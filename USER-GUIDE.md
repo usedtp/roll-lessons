@@ -2,7 +2,7 @@
 
 Roll Lessons adds a collapsible panel under every dnd5e roll in chat. The panel lists each number in the total, where it came from, and the rule behind it.
 
-Requirements: Foundry VTT v14, dnd5e system 6.0.0 or newer (built against 6.0.6), and usedtp Logger 1.0.0 or newer. Installing from the Manifest URL installs usedtp Logger too; enable both modules in the world. usedtp Logger keeps the error log and the Error and Unclear reports for every usedtp module.
+Requirements: Foundry VTT v14, dnd5e system 6.0.0 or newer (built against 6.0.6), and usedtp Logger 1.9.0 or newer. Installing from the Manifest URL installs usedtp Logger too; enable both modules in the world. usedtp Logger keeps the error log and the Error and Unclear reports for every usedtp module.
 
 ## Install
 

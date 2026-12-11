@@ -6,7 +6,7 @@ A Foundry VTT module for the dnd5e system. It adds a collapsible panel under eve
 
 - Foundry VTT v14
 - dnd5e system 6.0.0 or newer (built against 6.0.6)
-- [usedtp Logger](https://github.com/usedtp/usedtp-logger) 1.0.0 or newer. Foundry installs it with Roll Lessons; enable both in the world.
+- [usedtp Logger](https://github.com/usedtp/usedtp-logger) 1.9.0 or newer. Foundry installs it with Roll Lessons; enable both in the world.
 
 ## Install
 

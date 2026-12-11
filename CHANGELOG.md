@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.14.0
+
+- Requires usedtp Logger 1.9.0 or newer. scripts/diag.mjs is now the shared usedtp Logger adapter, unchanged apart from the module name (review RL-13).
+- A report that was not kept is no longer described as saved. Before, a report refused by the GM's browser, sent with usedtp Logger turned off, or lost in sending showed "Your report is saved in this browser and will be sent when a GM connects." Each case now has its own warning (review RL-13).
+
 ## 1.13.2
 
 - The self-test that usedtp Logger runs in the GM's browser after an update no longer changes world settings (True Strike note) or posts True Strike and Pact of the Blade cast cards to chat for everyone. It changes settings in the GM's browser for one step only and applies the enchantments without casting (review RL-15).

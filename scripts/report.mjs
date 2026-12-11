@@ -39,7 +39,9 @@ export async function sendReport(category, ctx, { rows = [], comment = "" } = {}
     comment: String(comment ?? "").trim().slice(0, COMMENT_MAX),
     context: reportContext({ ...ctx, text: panelText(ctx.panel), rows })
   });
-  ui.notifications?.info(loc(["logged", "sent", "queued"].includes(outcome) ? outcome : "queued"));
+  // Only these three mean the report was kept. Anything else (refused, no logger, a failed send) says it was not.
+  if (["logged", "sent", "queued"].includes(outcome)) ui.notifications?.info(loc(outcome));
+  else ui.notifications?.warn(loc(outcome === "rejected" ? "rejected" : outcome === "not-saved" ? "notSaved" : "notSent"));
   return outcome;
 }
 
