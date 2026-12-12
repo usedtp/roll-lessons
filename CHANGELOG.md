@@ -3,6 +3,13 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.17.0
+
+- New: breakdowns for rolls typed in chat (`/roll 1d20+5`), made by a macro, or written inline (`[[1d20+5]]`). The panel shows each die and what it rolled (kept and dropped dice, dice modifiers in plain words, `2d20kh` and `2d20kl` named as Advantage and Disadvantage), each typed number and the total. It says such a roll cannot show which rule a number comes from. Inline rolls get one panel each after the message text. Roll table draws get none. World setting "Breakdowns for typed and inline rolls", on by default.
+- Fixed: the setting hint said "Open breakdowns by default" was on by default; it has been off since 1.13.0.
+- Fixed: the self-test read a closed panel's rows before they were built, so with "Open breakdowns by default" off its panel checks could fail. It now waits for each panel to build.
+- Self-test: new part "typed".
+
 ## 1.16.0
 
 - New: Heroic Inspiration reminder (2024 PHB). Right after a failed attack roll, saving throw or ability check by a character who has Heroic Inspiration, a line under the roll says they can spend it to reroll the d20 and what to add to the new die. Only the character's owners and the GM see it, only on fresh cards, and only when they can see the roll failed. World setting "Heroic Inspiration reminder", on by default.

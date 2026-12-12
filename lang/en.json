@@ -19,7 +19,7 @@
       },
       "expanded": {
         "name": "Open breakdowns by default",
-        "hint": "Show each breakdown open under its roll (this client only). On by default."
+        "hint": "Show each breakdown open under its roll (this client only). Off by default: a panel is built only when it is opened, which keeps long chat logs fast."
       },
       "customRules": {
         "name": "Custom rule text (JSON)",
@@ -41,6 +41,10 @@
         "name": "Heroic Inspiration reminder",
         "hint": "Right after a failed attack roll, saving throw or ability check by a character who has Heroic Inspiration, show a line under the roll saying they can spend it to reroll. Shown to the character's owners and the GM, only when they can see the roll failed."
       },
+      "typedRolls": {
+        "name": "Breakdowns for typed and inline rolls",
+        "hint": "Add a breakdown to rolls typed in chat (/roll 1d20+5), made by a macro, or written inline in a message ([[1d20+5]]). They show the dice and numbers only, because such rolls carry no record of where a number came from. Roll table draws get none."
+      },
       "reportButtons": {
         "name": "Error and Unclear buttons",
         "hint": "Show two buttons under every breakdown so players and the GM can report a wrong or unclear explanation. Reports are sent through usedtp Logger; the GM reads them in usedtp Logger's Log viewer."
@@ -54,6 +58,29 @@
       "subtract": "subtract {n}",
       "howAdvantage": "To use it: clear Inspiration on the character sheet and reroll one of the two d20s. Keep the higher die as before (Advantage), then {mod}.",
       "howDisadvantage": "To use it: clear Inspiration on the character sheet and reroll one of the two d20s. Keep the lower die as before (Disadvantage), then {mod}."
+    },
+    "typed": {
+      "whatTitle": "Typed roll",
+      "whatText": "This roll was typed in chat, made by a macro, or written inline. Roll Lessons can show the dice and the numbers, but not which rules they come from. A roll made from the character sheet names the source of every number.",
+      "rolled": "rolled {results}",
+      "keptDropped": "kept {kept}, dropped {dropped}",
+      "keptHighest": "kh: keep the highest die.",
+      "keptLowest": "kl: keep the lowest die.",
+      "droppedHighest": "dh: drop the highest die.",
+      "droppedLowest": "dl: drop the lowest die.",
+      "rerolled": "r: reroll dice that match, as the formula says.",
+      "exploded": "x: roll another die each time a die shows its highest face.",
+      "minimum": "{m}: no die counts as less than this number.",
+      "maximum": "{m}: no die counts as more than this number.",
+      "otherModifier": "{m}: a dice modifier from the formula.",
+      "advantage": "Rolling two d20s and keeping the higher is how Advantage works (2024 PHB).",
+      "disadvantage": "Rolling two d20s and keeping the lower is how Disadvantage works (2024 PHB).",
+      "number": "Number in the formula",
+      "numberText": "Typed as part of the formula. Check it against the character sheet: a typed roll does not record where it came from.",
+      "part": "Calculated part: {part}",
+      "scaledTitle": "Multiplied or divided",
+      "scaledText": "The formula multiplies or divides, so the rows above do not add up to the total. The total is Foundry's result.",
+      "inlineSummary": "How the inline roll {formula} = {total} was built"
     },
     "panel": {
       "summary": "How this total was built",

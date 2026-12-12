@@ -46,6 +46,7 @@ Open Game Settings, Configure Settings, Roll Lessons.
 | Error and Unclear buttons | World | On | Shows the report buttons under every breakdown. |
 | True Strike reminder | World | On | On weapon attacks: a creature that knows True Strike but did not cast it is told what it would have added, when it would help. A weapon carrying True Strike that rolls its normal Attack is flagged. True Strike needs a weapon you are proficient with that is worth at least 1 CP: no reminder for other weapons, and True Strike cast on one is flagged. A simple or martial weapon with no price set counts. Thirsting Blade and Devouring Blade add the Extra Attack line on the pact weapon only. Advanced detail shows the title, any "would have hit" line and How to fix. |
 | Heroic Inspiration reminder | World | On | 2024 PHB: a player character with Heroic Inspiration can spend it to reroll any die right after rolling it, and must use the new roll. Right after a failed attack roll, saving throw or ability check (a death save below 10 too), a green line under the roll says so and gives the modifier to add to the new d20. Shown only to the character's owners and the GM, only on a card from the last 2 minutes, and only when that person can see the roll failed (dnd5e's Challenge Visibility and Attack Result Visibility). An attack counts as failed only when it misses every target. A check with no DC, an attack with no target, and initiative get no line. Shown even when breakdowns are for the GM only. Advanced detail drops the rule sentence. |
+| Breakdowns for typed and inline rolls | World | On | Adds the simpler panel to rolls typed in chat, made by a macro, or written inline. Follows "Who sees the breakdown". |
 
 What players see about other creatures follows dnd5e's own Visibility settings (Configure Settings, dnd5e, Visibility):
 
@@ -109,7 +110,7 @@ Placeholders you can use in text: `{ability}`, `{cr}`, `{score}`, `{mod}`, `{pro
 
 - Player characters, NPCs and monsters, including unlinked tokens. NPC proficiency text shows challenge rating (CR) instead of level.
 - Blind and whispered rolls: the panel only appears for users allowed to see the roll's content. A GM's hidden monster roll stays hidden.
-- Rolls typed in chat (`/roll 1d20+5`) or inline rolls (`[[1d20]]`) are not dnd5e rolls and get no panel.
+- Rolls typed in chat (`/roll 1d20+5`), made by a macro, or written inline in a message (`[[1d20+5]]`) get a simpler panel: each die with what it rolled (kept and dropped dice, and what `kh`, `kl`, `r`, `x` and other dice modifiers do), each typed number, and the total. `2d20kh` and `2d20kl` are named as Advantage and Disadvantage. Such rolls carry no record of where a number came from, so the panel cannot name the rule, and in Beginner detail says a roll from the character sheet would. A formula that multiplies or divides says its rows do not add up. An inline roll's panel comes after the message text, named by its formula and total. Roll table draws and hidden inline rolls (`???`) get none. No Error and Unclear buttons on these panels.
 
 ## Limits
 

@@ -39,6 +39,12 @@ export function setup(o = {}) {
     }
     return kitEvaluate.apply(this, args);
   };
+  // KIT-GAP: dnd5e's roll classes. dnd5e 6 sets CONFIG.Dice.BasicRoll and makes it CONFIG.Dice.rolls[0], so a
+  // roll typed in chat (Roll.create) is a BasicRoll, not a Roll; D20Roll and DamageRoll are dnd5e's own rolls.
+  class BasicRoll extends Roll {}
+  class D20Roll extends BasicRoll {}
+  class DamageRoll extends BasicRoll {}
+  Object.assign(CONFIG.Dice, { BasicRoll, D20Roll, DamageRoll, rolls: [BasicRoll, D20Roll, DamageRoll] });
   // KIT-GAP: ChatMessage.getSpeakerActor (trust.mjs finds a message's speaker with it).
   ChatMessage.getSpeakerActor = speaker => (speaker?.actor ? game.actors.get(speaker.actor) ?? null : null);
 
