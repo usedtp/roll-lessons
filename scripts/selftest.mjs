@@ -5,6 +5,7 @@ import { registerAll, makeApi } from "./wire.mjs";
 import { heroic } from "./selftest-heroic.mjs";
 import { typed } from "./selftest-typed.mjs";
 import { levels } from "./selftest-levels.mjs";
+import { coach } from "./selftest-coach.mjs";
 
 /*
  * Live self-test, run by usedtp Logger in the GM's browser once per module version.
@@ -322,6 +323,7 @@ export async function suite(t) {
 
   await t.feature("heroic", async () => withCfg({ heroicReminder: true, detail: "beginner" }, () => heroic(t)));
   await t.feature("typed", async () => withCfg({ typedRolls: true, detail: "beginner", visibility: "all" }, () => typed(t)));
+  await t.feature("coach", async () => withCfg({ enabled: true, coachTips: true, coachSummary: true, detail: "beginner" }, () => coach(t)));
 
   await t.feature("attacks", async () => {
     await t.step("weapon attack and damage are fully explained", async () => {
@@ -404,7 +406,7 @@ export async function suite(t) {
   await t.feature("hooks", async () => {
     await t.step("each roll hook has one Roll Lessons listener", async () => {
       // Counts only this copy's listeners, so a dry run's branch copy next to the installed one still sees one each.
-      for (const hook of ["dnd5e.postBuildRollConfig", "dnd5e.postRollConfiguration", "dnd5e.preConfigureInitiative", "dnd5e.renderChatMessage"]) {
+      for (const hook of ["dnd5e.postBuildRollConfig", "dnd5e.postRollConfiguration", "dnd5e.preConfigureInitiative", "dnd5e.renderChatMessage", "updateCombat", "deleteCombat"]) {
         const mine = ownListeners.get(hook) ?? new Set();
         t.equal((Hooks.events[hook] ?? []).filter(e => mine.has(e.fn)).length, 1, `listeners on ${hook}`);
       }

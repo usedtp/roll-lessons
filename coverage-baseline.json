@@ -1,5 +1,7 @@
 {
   "scripts/breakdown.mjs": 72,
+  "scripts/coach-rules.mjs": 100,
+  "scripts/coach.mjs": 99,
   "scripts/copy.mjs": 100,
   "scripts/diag.mjs": 72,
   "scripts/effects.mjs": 86,
@@ -18,6 +20,7 @@
   "scripts/review.mjs": 100,
   "scripts/rollhooks.mjs": 97,
   "scripts/rules.mjs": 95,
+  "scripts/selftest-coach.mjs": 6,
   "scripts/selftest-heroic.mjs": 26,
   "scripts/selftest-levels.mjs": 10,
   "scripts/selftest-typed.mjs": 14,

@@ -11,7 +11,9 @@ export const cfg = {
   reportButtons: true,
   trueStrikeNote: true,
   heroicReminder: true,
-  typedRolls: true
+  typedRolls: true,
+  coachTips: true,
+  coachSummary: true
 };
 
 /**
@@ -47,6 +49,8 @@ export function registerSettings(onRulesChange, { onlyMissing = false } = {}) {
   reg("trueStrikeNote", { scope: "world", type: Boolean, default: true });
   reg("heroicReminder", { scope: "world", type: Boolean, default: true });
   reg("typedRolls", { scope: "world", type: Boolean, default: true });
+  reg("coachTips", { scope: "client", type: Boolean, default: true });
+  reg("coachSummary", { scope: "world", type: Boolean, default: true, restricted: true });
 }
 
 /** Read all cached values. Called once settings storage is fully loaded. */
