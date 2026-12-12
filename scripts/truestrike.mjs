@@ -111,8 +111,7 @@ export function trueStrikeData(config, x) {
   if (!best || best.a === abilityId) return null;
 
   if (enchanted) return best.m === used ? null : { k: "B", ...best };
-  // The enchantment's own formula: (floor((@details.level + 1) / 6))d6.
-  const n = Math.floor(((Number(actor.system.details?.level) || 0) + 1) / 6);
+  const n = trueStrikeDice(actor.system.details?.level);
   // A pact weapon can already use the spellcasting ability through its own Spellcasting Attack.
   const pact = isPactWeapon(item);
   const own = pact ? actor.system.abilities?.[actor.system.attributes?.spellcasting]?.mod : undefined;
@@ -147,4 +146,12 @@ export function trueStrikeLesson(lessons, roll, targets = []) {
     for (const ac of new Set(acs)) hit.push(say("wouldHit", { total, ac }));
   }
   return { title: say("titleA"), text: say(key, names), hit, extra: ts.x ? say("extraAttack") : null, fix: say("fixA") };
+}
+
+/**
+ * True Strike's extra Radiant d6s at a character level, the enchantment's own formula
+ * (floor((@details.level + 1) / 6))d6: none below 5, then 1 at 5, 2 at 11, 3 at 17 (2024 PHB, Cantrip Upgrade).
+ */
+export function trueStrikeDice(level) {
+  return Math.floor(((Number(level) || 0) + 1) / 6);
 }

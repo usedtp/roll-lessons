@@ -107,6 +107,9 @@ export function expandCtx(c = {}) {
     mod: c.m !== undefined ? signed(c.m) : undefined,
     prof: c.p,
     level: c.l,
-    cr: c.cr
+    cr: c.cr,
+    base: c.sc?.b,
+    slot: c.sc?.s,
+    spellLevel: c.sc?.z || undefined
   };
 }

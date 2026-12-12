@@ -131,7 +131,9 @@ export function repairParts(parts) {
 }
 
 /** Dice whose count grows with character level, as cantrips do ("(floor((@details.level + 1) / 6))d6"). */
-const LEVEL_SCALED = /@details\.level|@classes\.[\w-]+\.levels/;
+const LEVEL_SCALED = /@details\.level/;
+/** Dice whose count grows with the level in one class ("(@classes.monk.levels)d4"): not the cantrip rule. */
+const CLASS_SCALED = /@classes\.[\w-]+\.levels/;
 
 /** "@scale.barbarian.rage-damage" -> "Barbarian: Rage Damage". */
 function scaleLabel(ref, actor) {
@@ -293,8 +295,8 @@ function itemsFor(part, rc, x, kind, state) {
       keys = healing ? [path[0]] : [`${path[0]}.${kind}`, path[0]];
     }
     else if (HAS_DICE.test(term)) {
-      if (kind === "damage" && LEVEL_SCALED.test(term)) {
-        keys = ["cantripUpgrade", "dmgExtra", "dmgBase"];
+      if (kind === "damage" && (LEVEL_SCALED.test(term) || CLASS_SCALED.test(term))) {
+        keys = LEVEL_SCALED.test(term) ? ["cantripUpgrade", "dmgExtra", "dmgBase"] : ["classLevelDice", "dmgExtra", "dmgBase"];
         extra = whole;
         state.dice = true;
       }
@@ -476,6 +478,7 @@ export function buildLessons(config, rc, kind) {
   noProfRow(lessons, x, kind);
   lessons.pp = parts.map(String);
   if (kind === "damage") rageCheck(config, rc, x, lessons);
+  if (kind === "damage") scaledSpellDice(config, rc, x, lessons);
   if (kind === "attack" || kind === "damage") abilityReason(config, rc, x, lessons, kind);
   if (kind === "attack") {
     try {
@@ -682,4 +685,44 @@ export function addReasons(lessons, config, rc, roll) {
   if (r) lessons.r = r;
   else delete lessons.r;
   return lessons;
+}
+
+const norm = f => String(f ?? "").replace(/\s+/g, "");
+
+/**
+ * A spell's damage or healing dice that dnd5e has already scaled: a cantrip by character level (2024 PHB: more
+ * dice at levels 5, 11 and 17), a levelled spell by the slot it was cast with. dnd5e 6.0.6 writes the scaled
+ * dice straight into the formula ("2d10", not "1d10 + 1d10"), so without this the panel calls them "the dice
+ * listed on the spell". Found only when one of the activity's damage parts scaled to exactly the first part
+ * rolled, so an unscaled part is never relabelled. Stores c.sc = { b: base dice, n: steps, s: slot, z: spell level }.
+ */
+export function spellScalingOf(config, rc, item) {
+  if (item?.type !== "spell") return null;
+  const level = Number(item.system?.level) || 0;
+  const n = Number(rc?.data?.scaling?.increase ?? item.scalingIncrease ?? item.flags?.dnd5e?.scaling ?? 0);
+  if (!(n > 0)) return null;
+  const first = norm(rc?.parts?.[0]);
+  const sub = config?.subject;
+  const parts = [...(sub?.damage?.parts ?? []), ...(sub?.healing ? [sub.healing] : [])];
+  for (const part of parts) {
+    if (typeof part?.scaledFormula !== "function") continue;
+    let scaled, base;
+    try { scaled = part.scaledFormula(n); base = part.scaledFormula(0); } catch (err) { continue; }
+    if (!first || norm(scaled) !== first || norm(base) === first) continue;
+    const dice = String(base).match(/\d*d\d+/i)?.[0];
+    if (!dice) return null;
+    return level === 0 ? { b: dice, n, z: 0 } : { b: dice, n, s: level + n, z: level };
+  }
+  return null;
+}
+
+/** Relabel the spell's own dice row when dnd5e scaled them (spellScalingOf). */
+function scaledSpellDice(config, rc, x, lessons) {
+  const sc = spellScalingOf(config, rc, x.item);
+  if (!sc) return;
+  const row = lessons.i.find(([key]) => ["dmgBase", "healBase", "dmgVersatile"].includes(key));
+  const key = row && RuleBook.pick(sc.z === 0 ? ["cantripUpgrade"] : ["spellUpcast"]);
+  if (!key) return;
+  row[0] = key;
+  lessons.c.sc = sc;
 }

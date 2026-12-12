@@ -1,5 +1,5 @@
 {
-  "scripts/breakdown.mjs": 71,
+  "scripts/breakdown.mjs": 72,
   "scripts/copy.mjs": 100,
   "scripts/diag.mjs": 72,
   "scripts/effects.mjs": 86,
@@ -19,8 +19,9 @@
   "scripts/rollhooks.mjs": 97,
   "scripts/rules.mjs": 95,
   "scripts/selftest-heroic.mjs": 26,
+  "scripts/selftest-levels.mjs": 10,
   "scripts/selftest-typed.mjs": 14,
-  "scripts/selftest.mjs": 6,
+  "scripts/selftest.mjs": 7,
   "scripts/settings.mjs": 100,
   "scripts/text.mjs": 98,
   "scripts/truestrike.mjs": 100,

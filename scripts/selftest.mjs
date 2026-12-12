@@ -4,6 +4,7 @@ import { ownListeners, startDryRun } from "./copy.mjs";
 import { registerAll, makeApi } from "./wire.mjs";
 import { heroic } from "./selftest-heroic.mjs";
 import { typed } from "./selftest-typed.mjs";
+import { levels } from "./selftest-levels.mjs";
 
 /*
  * Live self-test, run by usedtp Logger in the GM's browser once per module version.
@@ -385,6 +386,12 @@ export async function suite(t) {
         t.ok(!p.rows.some(r => /Damage usually/.test(r.text)), "no damage wording");
       });
     }
+  });
+
+  await t.feature("levels", async () => {
+    if (game.packs.get("dnd5e.spells24") && game.packs.get("dnd5e.classes24")) {
+      await withCfg({ detail: "beginner" }, () => levels(t, panels));
+    } else t.skip("the 2024 spell and class compendiums are not available");
   });
 
   await t.feature("true-strike", async () => {
