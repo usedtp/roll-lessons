@@ -268,7 +268,17 @@
   "cantripUpgrade": {
     "title": "Cantrip Upgrade",
     "showActualDice": true,
-    "text": "This cantrip's dice grow with character level: they increase at levels 5, 11 and 17. At level {level} the dice shown here are rolled."
+    "text": "This cantrip's dice grow with character level: they increase at levels 5, 11 and 17 (2024 Player's Handbook, Cantrip Upgrade). The spell lists {base}. At level {level} the dice shown here are rolled."
+  },
+  "spellUpcast": {
+    "title": "Spell cast with a higher-level slot",
+    "showActualDice": true,
+    "text": "This spell was cast with a level {slot} spell slot, above its own level {spellLevel}. The spell lists {base}, and its \"Using a Higher-Level Spell Slot\" text adds dice for each slot level above its own, so the dice shown here are rolled."
+  },
+  "classLevelDice": {
+    "title": "Dice that grow with class level",
+    "showActualDice": true,
+    "text": "The number of dice comes from the character's level in a class, written into the formula. The dice shown here are the ones rolled at the current level."
   },
   "condition.blinded": {
     "title": "Blinded condition",

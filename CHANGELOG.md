@@ -3,6 +3,13 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.17.2
+
+- Fixed: a cantrip's damage at level 5 and up, and a spell cast with a higher-level slot, were labelled "the dice listed on the spell" though dnd5e had already added dice (a level 11 Fire Bolt rolls 3d10, the spell lists 1d10). The row now says Cantrip Upgrade with the spell's own dice and the character level, or names the slot the spell was cast with and the spell's own level and dice.
+- Fixed: dice written with a class level in the formula (for example `@classes.monk.levels`) were explained with the cantrip rule (levels 5, 11 and 17). They now get their own line.
+- Checked for levels 1 to 20: Proficiency Bonus, Jack of All Trades, Rage Damage, True Strike's extra dice, Weapon Mastery wording. All read the character's real level from dnd5e already. New tests at levels 1, 5, 11 and 20.
+- Self-test: new part "levels".
+
 ## 1.17.1
 
 - Fixed (self-test only, no change at the table): the "heroic" part built its test card without a time, and the reminder only shows on cards from the last two minutes, so it reported "reminder shown (none)". The card now gets the time a real card gets on create.
