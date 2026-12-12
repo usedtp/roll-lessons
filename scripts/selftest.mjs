@@ -3,6 +3,7 @@ import { MODULE_ID, cfg, registerSettings, refreshSettings } from "./settings.mj
 import { ownListeners, startDryRun } from "./copy.mjs";
 import { registerAll, makeApi } from "./wire.mjs";
 import { heroic } from "./selftest-heroic.mjs";
+import { typed } from "./selftest-typed.mjs";
 
 /*
  * Live self-test, run by usedtp Logger in the GM's browser once per module version.
@@ -27,9 +28,11 @@ async function panels(rolls, actor, { type = "base", visible = true } = {}) {
   const msg = new ChatMessage.implementation({ speaker: ChatMessage.getSpeaker({ actor }), rolls, type });
   if (!visible) Object.defineProperty(msg, "isContentVisible", { get: () => false });
   const html = await msg.renderHTML();
-  return [...html.querySelectorAll(".roll-lessons")].map((p, i) => {
-    p.open = true;
-    p.dispatchEvent(new Event("toggle"));
+  const found = [...html.querySelectorAll(".roll-lessons")];
+  // The body is built after the rule text is ready, so wait for it; with "Open breakdowns by default" off
+  // the rows were read before they existed.
+  for (const p of found) { p.open = true; await p._rlFill?.(); }
+  return found.map((p, i) => {
     const rows = [...p.querySelectorAll(".rl-row")].map(r => ({
       v: r.querySelector(".rl-value")?.textContent.trim() ?? "",
       label: r.querySelector(".rl-label")?.textContent.trim() ?? "",
@@ -317,6 +320,7 @@ export async function suite(t) {
   });
 
   await t.feature("heroic", async () => withCfg({ heroicReminder: true, detail: "beginner" }, () => heroic(t)));
+  await t.feature("typed", async () => withCfg({ typedRolls: true, detail: "beginner", visibility: "all" }, () => typed(t)));
 
   await t.feature("attacks", async () => {
     await t.step("weapon attack and damage are fully explained", async () => {

@@ -10,7 +10,8 @@ export const cfg = {
   hideZeroDamage: true,
   reportButtons: true,
   trueStrikeNote: true,
-  heroicReminder: true
+  heroicReminder: true,
+  typedRolls: true
 };
 
 /**
@@ -45,6 +46,7 @@ export function registerSettings(onRulesChange, { onlyMissing = false } = {}) {
   reg("reportButtons", { scope: "world", type: Boolean, default: true });
   reg("trueStrikeNote", { scope: "world", type: Boolean, default: true });
   reg("heroicReminder", { scope: "world", type: Boolean, default: true });
+  reg("typedRolls", { scope: "world", type: Boolean, default: true });
 }
 
 /** Read all cached values. Called once settings storage is fully loaded. */

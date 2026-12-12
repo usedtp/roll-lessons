@@ -11,6 +11,7 @@ import { attackNotes, trueStrikeRow } from "./panel/attack.mjs";
 import { defenseNotes } from "./panel/defense.mjs";
 import { masteryNote } from "./panel/mastery.mjs";
 import { injectHeroic } from "./heroic.mjs";
+import { typedBody, typedRolls, inlineRoll } from "./typed.mjs";
 
 /** Sign of each dice group in a formula, in order: "1d4 + -1d4" -> [1, -1]. Exported for tests. */
 export function diceSigns(formula) {
@@ -222,10 +223,10 @@ function rulesFailedBody() {
  * the rule text is loaded (RuleBook.ready). A panel opened before that waits; if loading failed it shows
  * why and retries on the next open or when the rules finish loading.
  */
-function shell(roll, L, index, message) {
+function shell(roll, L, index, message, { build = () => buildBody(roll, L, message), summary = t("panel.summary"), report = cfg.reportButtons } = {}) {
   const panel = el("details", "roll-lessons");
   panel.dataset.roll = String(index);
-  panel.append(el("summary", "", t("panel.summary")));
+  panel.append(el("summary", "", summary));
   const fill = async () => {
     if (panel.dataset.built || panel.dataset.building) return;
     panel.dataset.building = "1";
@@ -241,8 +242,8 @@ function shell(roll, L, index, message) {
     }
     delete panel.dataset.failed;
     panel.dataset.built = "1";
-    try { panel.append(buildBody(roll, L, message)); } catch (err) { log().error("render failed", err, { messageId: message?.id }); }
-    if (cfg.reportButtons) {
+    try { panel.append(build()); } catch (err) { log().error("render failed", err, { messageId: message?.id }); }
+    if (report) {
       try { panel.append(reportBar({ panel, message, index, roll, L })); } catch (err) { log().error("report buttons failed", err, { messageId: message?.id }); }
     }
   };
@@ -300,6 +301,35 @@ function injectSummaries(html) {
   }
 }
 
+/** Typed and macro rolls (/roll 1d20+5): dnd5e did not build them, so the panel explains the dice and numbers. */
+function injectTyped(message, html) {
+  const list = typedRolls(message);
+  if (!list.length || html.querySelector(".roll-lessons.rl-typed-panel")) return;
+  const anchors = html.querySelectorAll(".dice-roll");
+  for (const i of list) {
+    const roll = message.rolls[i];
+    const panel = shell(roll, null, i, message, { build: () => typedBody(roll), report: false });
+    panel.classList.add("rl-typed-panel");
+    const anchor = anchors[i];
+    if (anchor) { anchor.after(panel); anchor.parentElement?.classList.add("rl-host"); }
+    else (html.querySelector(".message-content") ?? html).append(panel);
+  }
+}
+
+/** Inline rolls in a message ([[1d20+5]]): one panel each, after the message text. */
+function injectInline(message, html) {
+  if (!cfg.typedRolls || html.querySelector(".roll-lessons.rl-inline-panel")) return;
+  const host = html.querySelector(".message-content") ?? html;
+  html.querySelectorAll(".inline-roll.inline-result").forEach((a, i) => {
+    const roll = inlineRoll(a);
+    if (!roll) return;
+    const summary = game.i18n.format("ROLLLESSONS.typed.inlineSummary", { formula: roll.formula ?? "", total: roll.total });
+    const panel = shell(roll, null, i, message, { build: () => typedBody(roll), summary, report: false });
+    panel.classList.add("rl-inline-panel");
+    host.append(panel);
+  });
+}
+
 export function injectPanels(message, html) {
   if (!cfg.enabled || !visible(message)) return;
   if (cfg.visibility !== "gm" || game.user.isGM) addPanels(message, html);
@@ -309,6 +339,8 @@ export function injectPanels(message, html) {
 
 function addPanels(message, html) {
   try { injectSummaries(html); } catch (err) { log().error("summary panels failed", err); }
+  try { injectInline(message, html); } catch (err) { log().error("inline roll panels failed", err, { messageId: message?.id }); }
+  try { injectTyped(message, html); } catch (err) { log().error("typed roll panels failed", err, { messageId: message?.id }); }
   if (!message.isRoll) return;
   const rolls = message.rolls;
   if (!rolls?.some(r => r.options?.rollLessons?.v === 2)) return;
