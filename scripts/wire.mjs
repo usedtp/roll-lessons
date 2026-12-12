@@ -6,6 +6,7 @@ import { markUsed } from "./effects.mjs";
 import { watchOff } from "./offeffects.mjs";
 import { review } from "./review.mjs";
 import { onHook } from "./copy.mjs";
+import { onCombatUpdate, onUsage, onCombatEnd } from "./coach.mjs";
 import { onPostBuildRollConfig, onPostRollConfiguration, onPreConfigureInitiative } from "./rollhooks.mjs";
 
 let registered = false;
@@ -22,6 +23,9 @@ export function registerAll() {
   onHook("createChatMessage", message => { if (cfg.enabled) markUsed(message, isWriter); });
   onHook("createChatMessage", message => { if (message.isRoll) watchOff(message); });
   onHook(`${MODULE_ID}.rulesLoaded`, onRulesLoaded);
+  onHook("updateCombat", onCombatUpdate);
+  onHook("createChatMessage", onUsage);
+  onHook("deleteCombat", onCombatEnd);
 }
 
 /** game.modules.get("roll-lessons").api */

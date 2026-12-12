@@ -54,6 +54,8 @@ Open **Game Settings**, **Configure Settings**, **Roll Lessons**.
 | True Strike reminder | On | On weapon attacks, says when casting True Strike or rolling its Spellcasting Attack would have been better, and when the cantrip cannot use the weapon (not proficient, or worth less than 1 CP) |
 | Heroic Inspiration reminder | On | Right after a failed attack, save or check by a character who has Heroic Inspiration, a line under the roll says they can spend it to reroll the d20, and what to add to the new die |
 | Breakdowns for typed and inline rolls | On | Rolls typed in chat (`/roll`), made by a macro, or inline (`[[1d20+5]]`) get a panel with each die, each typed number and the total |
+| Coaching tips on your turn (each user) | On | In combat, after a player uses their Action on their own turn, one short tip: a Bonus Action they still have, or their Heroic Inspiration. At most one per turn; only that player sees it |
+| Missed options summary for the GM | On | When a combat ends, the GM gets a whisper listing each combatant's turns where a Bonus Action they had went unused, and any character who held Heroic Inspiration all combat |
 
 The GM to-do bar and the effect check on spell and feature cards moved to [Table Check](https://github.com/usedtp/table-check) in 1.8.0. With Table Check active, Roll Lessons still adds "effect turned off" items (Rage turned off) to its to-do bar.
 

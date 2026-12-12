@@ -10,10 +10,10 @@ const hookNames = () => [...env.hooks.values()].map(h => h.name);
 
 test("init registers settings, hooks and the API", () => {
   Hooks.callAll("init");
-  for (const key of ["enabled", "visibility", "detail", "expanded", "customRules", "rollLog", "hideZeroDamage", "reportButtons", "trueStrikeNote", "heroicReminder", "typedRolls"]) {
+  for (const key of ["enabled", "visibility", "detail", "expanded", "customRules", "rollLog", "hideZeroDamage", "reportButtons", "trueStrikeNote", "heroicReminder", "typedRolls", "coachTips", "coachSummary"]) {
     assert.ok(env.store.has(`roll-lessons.${key}`), `setting ${key}`);
   }
-  for (const name of ["dnd5e.postBuildRollConfig", "dnd5e.postRollConfiguration", "dnd5e.preConfigureInitiative", "dnd5e.renderChatMessage", "createChatMessage"]) {
+  for (const name of ["dnd5e.postBuildRollConfig", "dnd5e.postRollConfiguration", "dnd5e.preConfigureInitiative", "dnd5e.renderChatMessage", "createChatMessage", "updateCombat", "deleteCombat"]) {
     assert.ok(hookNames().includes(name), `hook ${name}`);
   }
   const api = game.modules.get("roll-lessons").api;

@@ -3,6 +3,13 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.18.0
+
+- New: coaching tips for players. In combat, on a player's own turn, right after they use their Action, one short tip says they still have their Bonus Action and names up to 3 things they can use it for (features with uses left, prepared spells with a slot). With no Bonus Action left, the tip reminds them they have Heroic Inspiration. At most one tip per turn, only that player sees it. Setting "Coaching tips on your turn", per user, on by default. Follows the 2024 rules: one Bonus Action per turn, none while Incapacitated.
+- New: missed options summary for the GM. When a combat ends, the GM gets a whisper listing each combatant's turns where a Bonus Action it had went unused, and any character who held Heroic Inspiration all combat. Nothing is posted when nothing was missed. World setting "Missed options summary for the GM", on by default.
+- Requires usedtp Logger 1.16.0 or newer (the self-test looks up 2024 items only).
+- Self-test: new part "coach".
+
 ## 1.17.2
 
 - Fixed: a cantrip's damage at level 5 and up, and a spell cast with a higher-level slot, were labelled "the dice listed on the spell" though dnd5e had already added dice (a level 11 Fire Bolt rolls 3d10, the spell lists 1d10). The row now says Cantrip Upgrade with the spell's own dice and the character level, or names the slot the spell was cast with and the spell's own level and dice.

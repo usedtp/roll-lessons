@@ -48,6 +48,14 @@
       "reportButtons": {
         "name": "Error and Unclear buttons",
         "hint": "Show two buttons under every breakdown so players and the GM can report a wrong or unclear explanation. Reports are sent through usedtp Logger; the GM reads them in usedtp Logger's Log viewer."
+      },
+      "coachTips": {
+        "name": "Coaching tips on your turn",
+        "hint": "In combat, after you use your Action on your own turn, show one short tip about something you can still do: a Bonus Action you have, or your Heroic Inspiration. At most one tip per turn. Only you see it."
+      },
+      "coachSummary": {
+        "name": "Missed options summary for the GM",
+        "hint": "When a combat ends, whisper the GM a list of each combatant's turns where a Bonus Action they had went unused, and any character who held Heroic Inspiration the whole combat."
       }
     },
     "heroic": {
@@ -216,6 +224,16 @@
       "offEffect": "{name} on {who} is turned off, and a roll just made would have used it.",
       "offWhy": "If it should still be active (for example Rage was used again), turn it on so its modifiers count.",
       "turnOn": "Turn on {name}"
+    },
+    "coach": {
+      "bonus": "Tip: you still have your Bonus Action this turn ({names}).",
+      "bonusRule": "2024 rules: you can take one Bonus Action on your turn when a feature, spell or item says you can.",
+      "heroic": "Tip: you have Heroic Inspiration. Right after you roll any die, you can spend it to reroll that die.",
+      "heroicRule": "2024 rules: you must use the new roll.",
+      "title": "Roll Lessons: options missed this combat",
+      "missed": "Bonus Action unused on {n} of {turns} turns ({names}).",
+      "held": "Held Heroic Inspiration all combat.",
+      "speaker": "Roll Lessons"
     }
   }
 }
