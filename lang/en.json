@@ -37,10 +37,23 @@
         "name": "True Strike reminder",
         "hint": "On weapon attacks, remind a creature that knows True Strike to cast it, or to roll the weapon's Spellcasting Attack."
       },
+      "heroicReminder": {
+        "name": "Heroic Inspiration reminder",
+        "hint": "Right after a failed attack roll, saving throw or ability check by a character who has Heroic Inspiration, show a line under the roll saying they can spend it to reroll. Shown to the character's owners and the GM, only when they can see the roll failed."
+      },
       "reportButtons": {
         "name": "Error and Unclear buttons",
         "hint": "Show two buttons under every breakdown so players and the GM can report a wrong or unclear explanation. Reports are sent through usedtp Logger; the GM reads them in usedtp Logger's Log viewer."
       }
+    },
+    "heroic": {
+      "title": "Heroic Inspiration: you can reroll this d20",
+      "text": "{who} has Heroic Inspiration. Right after a roll, you can spend it to reroll any die, and you must use the new roll.",
+      "how": "To use it: clear Inspiration on the character sheet, roll a d20 and {mod}. That is the new total.",
+      "add": "add {n}",
+      "subtract": "subtract {n}",
+      "howAdvantage": "To use it: clear Inspiration on the character sheet and reroll one of the two d20s. Keep the higher die as before (Advantage), then {mod}.",
+      "howDisadvantage": "To use it: clear Inspiration on the character sheet and reroll one of the two d20s. Keep the lower die as before (Disadvantage), then {mod}."
     },
     "panel": {
       "summary": "How this total was built",

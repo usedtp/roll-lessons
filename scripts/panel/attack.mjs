@@ -9,7 +9,7 @@ export function targetActor(t) {
 }
 
 /** Armor Class of a target: the one stored on the card, else the creature's own. */
-function targetAC(tg) {
+export function targetAC(tg) {
   const ac = tg.ac;
   return typeof ac !== "number" || ac >= 99 ? targetActor(tg)?.system?.attributes?.ac?.value : ac;
 }

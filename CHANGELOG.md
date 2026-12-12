@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.16.0
+
+- New: Heroic Inspiration reminder (2024 PHB). Right after a failed attack roll, saving throw or ability check by a character who has Heroic Inspiration, a line under the roll says they can spend it to reroll the d20 and what to add to the new die. Only the character's owners and the GM see it, only on fresh cards, and only when they can see the roll failed. World setting "Heroic Inspiration reminder", on by default.
+- Self-test: new part "heroic" (a failed save, a passed save, and no reminder without Heroic Inspiration).
+
 ## 1.15.2
 
 - Fixed: a roll with a target number that no save or attack note explains (for example a damage roll with a DC) made the panel fail with "canSeeChallenge is not defined". render.mjs now imports it. Found by the new no-undef lint.

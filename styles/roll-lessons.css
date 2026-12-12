@@ -238,3 +238,16 @@
   margin-left: -1rem;
 }
 
+
+/* 1.16.0: Heroic Inspiration reminder under a failed roll, outside the closed breakdown. */
+.rl-heroic {
+  margin: 0.25rem 0;
+  padding: 0.2rem 0.4rem;
+  border-left: 3px solid #2f7d32;
+  background: #2f7d321f;
+  font-size: 0.9em;
+}
+
+.rl-heroic .rl-heroic-title {
+  font-weight: bold;
+}

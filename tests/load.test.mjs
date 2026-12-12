@@ -10,7 +10,7 @@ const hookNames = () => [...env.hooks.values()].map(h => h.name);
 
 test("init registers settings, hooks and the API", () => {
   Hooks.callAll("init");
-  for (const key of ["enabled", "visibility", "detail", "expanded", "customRules", "rollLog", "hideZeroDamage", "reportButtons", "trueStrikeNote"]) {
+  for (const key of ["enabled", "visibility", "detail", "expanded", "customRules", "rollLog", "hideZeroDamage", "reportButtons", "trueStrikeNote", "heroicReminder"]) {
     assert.ok(env.store.has(`roll-lessons.${key}`), `setting ${key}`);
   }
   for (const name of ["dnd5e.postBuildRollConfig", "dnd5e.postRollConfiguration", "dnd5e.preConfigureInitiative", "dnd5e.renderChatMessage", "createChatMessage"]) {

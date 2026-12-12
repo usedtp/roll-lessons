@@ -10,6 +10,7 @@ import { canSeeChallenge } from "./visibility.mjs";
 import { attackNotes, trueStrikeRow } from "./panel/attack.mjs";
 import { defenseNotes } from "./panel/defense.mjs";
 import { masteryNote } from "./panel/mastery.mjs";
+import { injectHeroic } from "./heroic.mjs";
 
 /** Sign of each dice group in a formula, in order: "1d4 + -1d4" -> [1, -1]. Exported for tests. */
 export function diceSigns(formula) {
@@ -300,9 +301,13 @@ function injectSummaries(html) {
 }
 
 export function injectPanels(message, html) {
-  if (!cfg.enabled) return;
-  if (cfg.visibility === "gm" && !game.user.isGM) return;
-  if (!visible(message)) return;
+  if (!cfg.enabled || !visible(message)) return;
+  if (cfg.visibility !== "gm" || game.user.isGM) addPanels(message, html);
+  // After the panels, so the reminder sits right under the roll, above its closed breakdown.
+  try { injectHeroic(message, html); } catch (err) { log().error("heroic reminder failed", err, { messageId: message?.id }); }
+}
+
+function addPanels(message, html) {
   try { injectSummaries(html); } catch (err) { log().error("summary panels failed", err); }
   if (!message.isRoll) return;
   const rolls = message.rolls;
