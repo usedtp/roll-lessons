@@ -3,6 +3,11 @@
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 
+## 1.17.1
+
+- Fixed (self-test only, no change at the table): the "heroic" part built its test card without a time, and the reminder only shows on cards from the last two minutes, so it reported "reminder shown (none)". The card now gets the time a real card gets on create.
+- Fixed (self-test only): the "typed" part read the panel's text with no space between a row's number and its label ("+3Number in the formula"), so the typed number row check failed. It now reads each part separately.
+
 ## 1.17.0
 
 - New: breakdowns for rolls typed in chat (`/roll 1d20+5`), made by a macro, or written inline (`[[1d20+5]]`). The panel shows each die and what it rolled (kept and dropped dice, dice modifiers in plain words, `2d20kh` and `2d20kl` named as Advantage and Disadvantage), each typed number and the total. It says such a roll cannot show which rule a number comes from. Inline rolls get one panel each after the message text. Roll table draws get none. World setting "Breakdowns for typed and inline rolls", on by default.
