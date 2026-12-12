@@ -83,11 +83,14 @@
 
   async function compendiumItems(kind) {
     const byName = new Map();
-    const packs = game.packs.filter(p => p.documentName === "Item").sort((a, b) => (b.collection.includes("players-handbook") ? 1 : 0) - (a.collection.includes("players-handbook") ? 1 : 0));
+    // 2024 rules only: compendiums flagged "modern" (dnd5e's *24 packs, the Player's Handbook module), never a 2014 one.
+    const is2024 = p => p.metadata?.flags?.dnd5e?.rulesVersion === "modern" || /^dnd5e\.[\w-]+24$/.test(p.collection);
+    const packs = game.packs.filter(p => p.documentName === "Item" && is2024(p)) // rules-2024-ok: 2024 compendiums only
+      .sort((a, b) => (b.collection.includes("players-handbook") ? 1 : 0) - (a.collection.includes("players-handbook") ? 1 : 0));
     for (const pack of packs) {
-      const index = await pack.getIndex({ fields: ["type", "system.type.value", "system.level"] });
+      const index = await pack.getIndex({ fields: ["type", "system.type.value", "system.level", "system.source.rules"] });
       for (const e of index) {
-        if (e.type !== kind || byName.has(e.name)) continue;
+        if (e.type !== kind || byName.has(e.name) || e.system?.source?.rules === "2014") continue;
         if (kind === "weapon" && !["simpleM", "simpleR", "martialM", "martialR"].includes(e.system?.type?.value)) continue;
         byName.set(e.name, { pack, id: e._id });
       }
