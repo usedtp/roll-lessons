@@ -4,7 +4,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 
-const src = fs.readFileSync(new URL("../scripts/selftest.mjs", import.meta.url), "utf8");
+// selftest.mjs and its parts (selftest-*.mjs): the same rules hold for every part.
+const dir = new URL("../scripts/", import.meta.url);
+const src = fs.readdirSync(dir).filter(f => /^selftest(-[\w-]+)?\.mjs$/.test(f)).sort()
+  .map(f => fs.readFileSync(new URL(f, dir), "utf8")).join("\n");
 
 test("self-test writes no setting", () => {
   assert.doesNotMatch(src, /game\.settings\.set\(/);
@@ -25,6 +28,6 @@ test("every roll in the self-test passes the no-message config", () => {
 test("self-test runs in features and has a dry-run entry", () => {
   assert.match(src, /export async function dryRunSetup\(/);
   const ids = [...src.matchAll(/t\.feature\("([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(ids, ["rules", "checks", "saves", "attacks", "spells", "true-strike", "hooks"]);
+  assert.deepEqual(ids, ["rules", "checks", "saves", "heroic", "attacks", "spells", "true-strike", "hooks"]);
   assert.doesNotMatch(src, /t\.waitFor\(/, "waitFor is deprecated in usedtp Logger; use t.until");
 });

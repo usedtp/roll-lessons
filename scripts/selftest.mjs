@@ -2,6 +2,7 @@ import { RuleBook } from "./rules.mjs";
 import { MODULE_ID, cfg, registerSettings, refreshSettings } from "./settings.mjs";
 import { ownListeners, startDryRun } from "./copy.mjs";
 import { registerAll, makeApi } from "./wire.mjs";
+import { heroic } from "./selftest-heroic.mjs";
 
 /*
  * Live self-test, run by usedtp Logger in the GM's browser once per module version.
@@ -314,6 +315,8 @@ export async function suite(t) {
       standard(t, p);
     });
   });
+
+  await t.feature("heroic", async () => withCfg({ heroicReminder: true, detail: "beginner" }, () => heroic(t)));
 
   await t.feature("attacks", async () => {
     await t.step("weapon attack and damage are fully explained", async () => {

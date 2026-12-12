@@ -14,16 +14,28 @@ class El {
   get textContent() { return this._text + this.children.map(c => (typeof c === "string" ? c : c.textContent)).join(""); }
   append(...nodes) { for (const n of nodes) { if (n && typeof n === "object") n.parentElement = this; this.children.push(n); } }
   prepend(...nodes) { this.children.unshift(...nodes); }
+  /** Insert nodes right after this one in its parent, as Element#after does. */
+  after(...nodes) {
+    const p = this.parentElement;
+    if (!p) return;
+    const at = p.children.indexOf(this) + 1;
+    for (const n of nodes) if (n && typeof n === "object") n.parentElement = p;
+    p.children.splice(at, 0, ...nodes);
+  }
   remove() { const p = this.parentElement; if (p) p.children = p.children.filter(c => c !== this); }
   setAttribute(k, v) { this[k] = v; }
   addEventListener(type, fn) { (this.listeners ??= {})[type] = [...(this.listeners?.[type] ?? []), fn]; }
   /** Fire the element's click listeners, as a reader's click would. */
   click() { const ev = { preventDefault() {}, stopPropagation() {} }; for (const fn of this.listeners?.click ?? []) fn(ev); }
-  /** Class selectors only: ".a" or ".a.b". */
+  /** Class selectors only: ".a", ".a.b" or ".a:not(.b)". */
   querySelectorAll(sel) {
-    const want = sel.split(",").map(s => s.trim().replace(/^:scope\s*>\s*/, "").split(".").filter(Boolean));
+    const want = sel.split(",").map(s => {
+      const [, base, not] = s.trim().replace(/^:scope\s*>\s*/, "").match(/^([^:]*)(?::not\(\.([\w-]+)\))?$/) ?? [];
+      return { all: String(base ?? "").split(".").filter(Boolean), not };
+    });
+    const hit = c => want.some(w => w.all.every(x => c.classList.contains(x)) && !(w.not && c.classList.contains(w.not)));
     const out = [];
-    const walk = n => { for (const c of n.children) if (typeof c === "object") { if (want.some(w => w.every(x => c.classList.contains(x)))) out.push(c); walk(c); } };
+    const walk = n => { for (const c of n.children) if (typeof c === "object") { if (hit(c)) out.push(c); walk(c); } };
     walk(this);
     return out;
   }

@@ -52,6 +52,7 @@ Open **Game Settings**, **Configure Settings**, **Roll Lessons**.
 | Hide damage that can only be 0 | On | Hides damage rolls that can only total 0, such as True Strike's extra damage below level 5 |
 | Error and Unclear buttons | On | Shows the report buttons under every breakdown |
 | True Strike reminder | On | On weapon attacks, says when casting True Strike or rolling its Spellcasting Attack would have been better, and when the cantrip cannot use the weapon (not proficient, or worth less than 1 CP) |
+| Heroic Inspiration reminder | On | Right after a failed attack, save or check by a character who has Heroic Inspiration, a line under the roll says they can spend it to reroll the d20, and what to add to the new die |
 
 The GM to-do bar and the effect check on spell and feature cards moved to [Table Check](https://github.com/usedtp/table-check) in 1.8.0. With Table Check active, Roll Lessons still adds "effect turned off" items (Rage turned off) to its to-do bar.
 
@@ -67,7 +68,7 @@ Full details, limits and troubleshooting: [USER-GUIDE.md](USER-GUIDE.md).
 
 ## Self-test
 
-On the first load of each new version, usedtp Logger runs a self-test in the GM's browser with a test goblin and a test caster: rule text, ability check, proficient and unproficient skill, tool check, forced Disadvantage, an effect that gives Advantage, a save with a target number, concentration, initiative, weapon attack and damage, the natural 1 note, Magic Missile's one-dart note, healing labels, Advanced detail, the True Strike reminder (a level 5 test caster with a Light Crossbow, before and after casting, with the setting off, and a goblin without the spell; weapons the cantrip cannot use; a pact weapon with Thirsting Blade), a hidden roll, one listener per roll hook, and no page-wide `:has()` style rule. Rolls and spell effects are not posted to chat, and no world setting is changed. The GM gets a whispered result; failures show in usedtp Logger under Roll Lessons.
+On the first load of each new version, usedtp Logger runs a self-test in the GM's browser with a test goblin and a test caster: rule text, ability check, proficient and unproficient skill, tool check, forced Disadvantage, an effect that gives Advantage, a save with a target number, concentration, initiative, weapon attack and damage, the natural 1 note, Magic Missile's one-dart note, healing labels, Advanced detail, the Heroic Inspiration reminder (a failed and a passed save, and no reminder without it), the True Strike reminder (a level 5 test caster with a Light Crossbow, before and after casting, with the setting off, and a goblin without the spell; weapons the cantrip cannot use; a pact weapon with Thirsting Blade), a hidden roll, one listener per roll hook, and no page-wide `:has()` style rule. Rolls and spell effects are not posted to chat, and no world setting is changed. The GM gets a whispered result; failures show in usedtp Logger under Roll Lessons.
 
 To test a branch before it is released, in a world that runs Roll Lessons 1.15.0 or newer, run this as the GM from a macro or the console: `UsedtpLogger.selfTest.dryRun({ repo: "usedtp/roll-lessons", sha: "<full commit>" })`. Add `only: ["checks"]` to run one part. The parts are rules, checks, saves, attacks, spells, true-strike and hooks.
 

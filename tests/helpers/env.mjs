@@ -6,6 +6,7 @@ import fs from "node:fs";
 import { installWorld, ActiveEffect } from "usedtp-logger/test-kit";
 
 const RULES = new URL("../../data/rules.json", import.meta.url);
+const LANG = new URL("../../lang/en.json", import.meta.url);
 
 /**
  * @param {object} [o]
@@ -74,7 +75,19 @@ export function setup(o = {}) {
   };
   const kitMessage = env.message;
   /** A chat message authored by `author` (a user id), spoken by `actor`, carrying `rolls`. */
-  env.message = ({ author = game.user.id, actor = null, rolls = [], whisper = [] } = {}) =>
-    kitMessage({ author, rolls, whisper, speaker: actor ? { actor: actor.id, alias: actor.name } : {} });
+  env.message = ({ author = game.user.id, actor = null, rolls = [], whisper = [], ...data } = {}) =>
+    kitMessage({ author, rolls, whisper, speaker: actor ? { actor: actor.id, alias: actor.name } : {}, ...data });
+
+  // KIT-GAP: no way to switch game.user for a test. The kit itself swaps it the same way around a query handler.
+  /** Make `id` the current user. */
+  env.as = id => { game.user = game.users.get(id); return game.user; };
+
+  /** Real strings from lang/en.json, with {placeholders} filled, instead of the kit's bare keys. */
+  env.useLang = () => {
+    const lang = JSON.parse(fs.readFileSync(LANG, "utf8"));
+    const look = k => k.split(".").reduce((o, p) => o?.[p], lang) ?? k;
+    game.i18n.localize = look;
+    game.i18n.format = (k, d = {}) => String(look(k)).replace(/\{(\w+)\}/g, (_, n) => d[n] ?? `{${n}}`);
+  };
   return env;
 }
