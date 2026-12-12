@@ -169,3 +169,14 @@ test("players see the reminder even when breakdowns are for the GM only", () => 
     assert.deepEqual(html.children.map(c => c.className), ["dice-roll", "rl-heroic"]);
   } finally { cfg.visibility = "all"; }
 });
+
+test("the self-test card carries a timestamp, so the freshness check lets its reminder through", async () => {
+  // Live run on 1.17.0: a message that is never created has timestamp null, and the step saw no reminder.
+  const { testCard, lineText } = await import("../scripts/selftest-heroic.mjs");
+  const data = testCard(hero(), []);
+  assert.equal(typeof data.timestamp, "number");
+  assert.ok(Math.abs(Date.now() - data.timestamp) < FRESH_MS);
+  const line = show(msg(hero()), d20({ d: 6, total: 9, target: 13 }));
+  assert.match(lineText(line), /reroll this d20 .*add 3/);
+  assert.equal(lineText(null), "");
+});

@@ -2,6 +2,12 @@
 // inline roll on real Foundry cards. Nothing is posted to chat: the cards are rendered, never created.
 import { isPlainRoll } from "./typed.mjs";
 
+/** The panel's text with a space between elements: real textContent runs a row's value into its label ("+3Number"). */
+export function words(node) {
+  if (!node.children?.length) return node.textContent.replace(/\s+/g, " ").trim();
+  return [...node.children].map(words).filter(Boolean).join(" ");
+}
+
 /** Render a card and read its typed or inline panel after opening it. */
 async function read(msg, cls) {
   const html = await msg.renderHTML();
@@ -11,7 +17,7 @@ async function read(msg, cls) {
   await panel._rlFill?.();
   return {
     summary: panel.querySelector("summary")?.textContent.trim() ?? "",
-    text: panel.textContent.replace(/\s+/g, " ").trim(),
+    text: words(panel),
     total: Number(panel.querySelector(".rl-total .rl-value")?.textContent)
   };
 }

@@ -170,3 +170,12 @@ test("a hidden inline roll (???), one with no data, or with broken data gets no 
   injectPanels(env.message({ content: "x" }), html);
   assert.equal(panelsIn(html).length, 0);
 });
+
+test("the self-test reads a panel with a space between a row's number and its label", async () => {
+  // Real textContent runs them together ("+3Number in the formula"); the live "typed" step failed on that.
+  const { words } = await import("../scripts/selftest-typed.mjs");
+  const body = typedBody(roll("2d20kh + 3", 17, [die(2, 20, [14, { result: 3, active: false, discarded: true }], ["kh"]), op("+"), num(3)]));
+  assert.doesNotMatch(body.textContent, /\+3 Number/);
+  assert.match(words(body), /\+3 Number in the formula/);
+  assert.match(words(body), /2d20kh: kept 14, dropped 3/);
+});

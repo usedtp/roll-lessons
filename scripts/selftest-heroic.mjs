@@ -4,11 +4,21 @@
 const D = { configure: false };
 const M = { create: false };
 
+/**
+ * The test card's data. A message that is never created has no timestamp (Foundry sets it on create), and the
+ * reminder only shows on a card from the last two minutes, so it gets the time a real card would get.
+ */
+export function testCard(actor, rolls) {
+  return { speaker: ChatMessage.getSpeaker({ actor }), rolls: [].concat(rolls ?? []), type: "base", timestamp: Date.now() };
+}
+
+/** The reminder's text, one space between its parts ("" when none). */
+export const lineText = line => (line ? [...line.children].map(c => c.textContent.trim()).filter(Boolean).join(" ") : "");
+
 /** Render rolls as a chat card would and return the Heroic Inspiration reminder text ("" when none). */
 async function heroicText(rolls, actor) {
-  const msg = new ChatMessage.implementation({ speaker: ChatMessage.getSpeaker({ actor }), rolls: [].concat(rolls ?? []), type: "base" });
-  const html = await msg.renderHTML();
-  return html.querySelector(".rl-heroic")?.textContent.replace(/\s+/g, " ").trim() ?? "";
+  const html = await new ChatMessage.implementation(testCard(actor, rolls)).renderHTML();
+  return lineText(html.querySelector(".rl-heroic"));
 }
 
 /** Heroic Inspiration reminder: a character with it, a fixed d20 of 11, saves against DC 20 and DC 5. */
