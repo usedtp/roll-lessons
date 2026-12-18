@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.18.1
+- Fix: the GM's "options missed this combat" summary was posted when another usedtp module's self-test removed its test combat (for example "Test Fighter: Bonus Action unused on 1 of 245 turns" after the Flight Plan self-test). A combat on the self-test's own test scene now ends with no summary. Real combats are unchanged. Turns of a test combat are still recorded while it runs, so the Roll Lessons self-test still checks coaching.
+
 Versions follow [Semantic Versioning](https://semver.org): MAJOR for breaking changes, MINOR for new features, PATCH for fixes.
 
 

@@ -160,6 +160,32 @@ test("GM: when the combat ends, one GM whispers the summary to the GMs; nothing 
   assert.equal(summaries().length, before + 1, "nothing missed, no card");
 });
 
+test("GM: a combat a usedtp self-test made posts no summary when it ends; a normal one with the same turns does", async () => {
+  fresh();
+  env.as("gm");
+  const { actor } = hero();
+  const sandbox = UsedtpLogger.selfTest;
+  const isSandbox = sandbox.isSandbox;
+  const testCombat = combatFor(actor);
+  // The kit's logger stub says nothing is a sandbox; here only this combat is, as usedtp Logger says of a combat on its test scene.
+  sandbox.isSandbox = doc => doc?.id === testCombat.id;
+  try {
+    const before = summaries().length;
+    coach.onCombatUpdate(testCombat, { round: 1 });
+    coach.onCombatUpdate(testCombat, { round: 2 });
+    assert.ok(coach.rowsFor(testCombat.id)[0]?.missed > 0, "its turns are still recorded while it runs");
+    await coach.onCombatEnd(testCombat);
+    assert.equal(summaries().length, before, "no summary for the self-test combat");
+    assert.equal(coach.rowsFor(testCombat.id).length, 0, "record dropped");
+
+    const real = combatFor(actor);
+    coach.onCombatUpdate(real, { round: 1 });
+    coach.onCombatUpdate(real, { round: 2 });
+    await coach.onCombatEnd(real);
+    assert.equal(summaries().length, before + 1, "a normal combat still gets its summary");
+  } finally { sandbox.isSandbox = isSandbox; }
+});
+
 test("GM: a player's client and a GM with the summary off post nothing", async () => {
   const { actor } = hero();
   for (const [who, off] of [["p1", false], ["gm", true]]) {
