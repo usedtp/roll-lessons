@@ -131,12 +131,22 @@ export function forget(combatId) {
   done.delete(combatId);
 }
 
-/** deleteCombat: one GM whispers the summary to the GMs. Every client drops the record. */
+/** A combat a usedtp self-test made (on its sandbox scene): its end posts no summary (1.18.1). */
+export function isTestCombat(combat) {
+  try {
+    return !!(game.modules?.get("usedtp-logger")?.api ?? globalThis.UsedtpLogger)?.selfTest?.isSandbox?.(combat);
+  } catch (err) { return false; }
+}
+
+/**
+ * deleteCombat: one GM whispers the summary to the GMs. Every client drops the record. A self-test combat posts
+ * nothing: its turns are still recorded while it runs, so the Roll Lessons self-test can check them.
+ */
 export async function onCombatEnd(combat) {
   if (!combat) return;
   const rows = rowsFor(combat.id);
   forget(combat.id);
-  if (!cfg.enabled || !cfg.coachSummary) return;
+  if (!cfg.enabled || !cfg.coachSummary || isTestCombat(combat)) return;
   const gm = game.users?.activeGM;
   if (gm ? !gm.isSelf : !game.user?.isGM) return;
   const content = summaryHtml(rows);
